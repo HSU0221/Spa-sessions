@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>舒壓課程家人共用版</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0a0f2e; --bg2:#141b4d; --card:#ffffff; --ink:#10133a; --muted:#4a4f7a;
+    --yellow:#ffd400; --pink:#ff2e88; --teal:#00c9a7; --blue:#245bff; --orange:#ff7a00;
+    --green:#06c755; --red:#e60023; --purple:#7c3aed;
+    --radius:20px;
+  }
+  html{font-size:18px}
+  body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 420px,var(--bg) 100%);color:#fff;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 8px}
+
+  /* ---------- login ---------- */
+  .login-box{max-width:520px;margin:6vh auto 0;padding:0 14px}
+  .login-card{background:var(--card);color:var(--ink);border-radius:26px;padding:28px 22px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .login-card h1{font-size:1.9rem;line-height:1.25;margin:0 0 6px;font-weight:900}
+  .login-card h1 .hl{color:var(--pink)}
+  .login-sub{font-size:1.1rem;font-weight:700;color:var(--muted);margin:0 0 20px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e8eaff;border-radius:16px;padding:6px;margin-bottom:18px}
+  .seg button{border:0;border-radius:12px;padding:14px;font-size:1.15rem;font-weight:900;background:transparent;color:var(--muted);min-height:56px}
+  .seg button.on{background:var(--blue);color:#fff}
+  label.f{display:block;font-size:1.05rem;font-weight:900;margin:14px 0 6px}
+  .inp{width:100%;padding:15px 14px;border:3px solid #c9ceff;border-radius:14px;font-size:1.15rem;font-weight:700;color:var(--ink);background:#fff;min-height:58px}
+  .inp:focus{outline:none;border-color:var(--blue)}
+  .big-btn{width:100%;border:0;border-radius:16px;padding:17px;font-size:1.35rem;font-weight:900;color:#fff;background:var(--pink);min-height:64px;margin-top:20px}
+  .big-btn:active{transform:scale(.98)}
+  .big-btn:disabled{opacity:.55}
+  .auth-msg{margin-top:14px;font-size:1.05rem;font-weight:800;line-height:1.5;display:none;border-radius:12px;padding:12px 14px}
+  .auth-msg.err{display:block;background:#ffe3ec;color:#a3003a}
+  .auth-msg.ok{display:block;background:#d9f7e8;color:#046c4e}
+
+  .setup{margin-top:18px;background:#fff7cc;color:#5c4a00;border:4px solid var(--yellow);border-radius:20px;padding:18px}
+  .setup h2{margin:0 0 8px;font-size:1.3rem;font-weight:900;color:#7a5c00}
+  .setup p,.setup li{font-size:1.02rem;font-weight:700;line-height:1.6}
+  .setup ol{margin:8px 0;padding-left:1.4em}
+  .setup .copy-sql{width:100%;border:0;border-radius:14px;padding:15px;font-size:1.2rem;font-weight:900;background:var(--orange);color:#fff;min-height:60px}
+
+  /* ---------- app ---------- */
+  .hidden{display:none!important}
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar .who{font-size:1rem;font-weight:800;color:#cdd4ff;word-break:break-all;flex:1;min-width:160px}
+  .topbar .who b{color:#fff}
+  .ghost-btn{border:3px solid #5a66c9;background:transparent;color:#fff;border-radius:14px;padding:10px 16px;font-weight:900;font-size:1rem;min-height:50px}
+  .hero{background:linear-gradient(120deg,var(--pink),var(--purple));border-radius:26px;padding:22px 20px;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+  .hero .cap{font-size:1.15rem;font-weight:900;letter-spacing:.06em}
+  .hero .total{font-size:4.6rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  .hero .total small{font-size:1.6rem;font-weight:900}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .hero-stats div{background:rgba(255,255,255,.18);border-radius:16px;padding:10px 8px;text-align:center}
+  .hero-stats b{display:block;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .hero-stats span{font-size:.95rem;font-weight:800}
+  .line-row{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin:14px 0}
+  .line-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;text-decoration:none;
+    border-radius:18px;padding:16px 10px;font-size:1.25rem;font-weight:900;min-height:64px;text-align:center}
+  .call-btn{display:flex;align-items:center;justify-content:center;background:var(--yellow);color:#3a2e00;text-decoration:none;
+    border-radius:18px;padding:16px 10px;font-size:1.15rem;font-weight:900;min-height:64px;text-align:center}
+  h2.sec{font-size:1.55rem;font-weight:900;margin:26px 2px 12px}
+  h2.sec .bar{display:inline-block;width:12px;height:1.1em;border-radius:6px;background:var(--yellow);vertical-align:-.15em;margin-right:10px}
+
+  .course-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.course-grid{grid-template-columns:1fr 1fr}}
+  .course{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px}
+  .course .dot{width:18px;height:64px;border-radius:9px;flex:none}
+  .course .info{flex:1;min-width:0}
+  .course .name{font-size:1.22rem;font-weight:900;line-height:1.3}
+  .course .meta{font-size:.98rem;font-weight:700;color:var(--muted);margin-top:3px}
+  .course .remain{text-align:right;flex:none}
+  .course .remain b{font-size:2.7rem;line-height:1;font-variant-numeric:tabular-nums}
+  .course .remain span{display:block;font-size:.92rem;font-weight:900;color:var(--muted)}
+  .course.low{outline:4px solid var(--red)}
+  .course.low .remain b{color:var(--red)}
+  .low-tag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:1px 8px;font-size:.85rem;font-weight:900;margin-left:6px;vertical-align:2px}
+
+  .panel{background:var(--card);color:var(--ink);border-radius:24px;padding:20px 18px;margin-bottom:16px}
+  .panel h3{margin:0 0 4px;font-size:1.4rem;font-weight:900}
+  .panel .hint{color:var(--muted);font-weight:700;font-size:1rem;margin:0 0 8px;line-height:1.5}
+  .who-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .who-row button{border:3px solid #c9ceff;background:#fff;color:var(--ink);border-radius:14px;padding:14px 4px;font-size:1.15rem;font-weight:900;min-height:58px}
+  .who-row button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chips button{border:3px solid var(--teal);background:#e6fff8;color:#046c4e;border-radius:999px;padding:9px 16px;font-weight:900;font-size:1.05rem;min-height:48px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+  .submit{width:100%;border:0;border-radius:16px;padding:17px;font-size:1.3rem;font-weight:900;color:#fff;min-height:64px;margin-top:20px}
+  .submit:active{transform:scale(.98)}
+  .submit.pink{background:var(--pink)} .submit.teal{background:#009e83} .submit.orange{background:var(--orange)}
+  .submit:disabled{opacity:.55}
+  .per-session{font-size:1.15rem;font-weight:900;color:#046c4e;margin-top:10px;min-height:1.4em}
+
+  .item{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+  .item .row1{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .item .title{font-size:1.25rem;font-weight:900;flex:1;min-width:150px;line-height:1.35}
+  .badge{border-radius:999px;padding:4px 14px;font-weight:900;font-size:.98rem;color:#fff;flex:none}
+  .badge.wait{background:var(--orange)} .badge.ok{background:#009e83} .badge.done{background:var(--blue)} .badge.cancel{background:#8a8fb3}
+  .item .detail{font-size:1.08rem;font-weight:700;color:var(--muted);line-height:1.6;margin-top:6px}
+  .item .detail b{color:var(--ink)}
+  .preview{background:#eef7ff;border:3px dashed #7db3ff;border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;line-height:1.65;white-space:pre-wrap;margin-top:12px;color:#123}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .actions button,.actions a{border:0;border-radius:13px;padding:13px 16px;font-size:1.08rem;font-weight:900;min-height:54px;text-decoration:none;display:inline-flex;align-items:center}
+  .a-line{background:var(--green);color:#fff;flex:1;justify-content:center;min-width:190px}
+  .a-confirm{background:var(--yellow);color:#3a2e00}
+  .a-deduct{background:var(--pink);color:#fff}
+  .a-plain{background:#e8eaff;color:var(--ink)}
+  .a-danger{background:#ffe3ec;color:#a3003a}
+  .empty{background:rgba(255,255,255,.1);border:3px dashed #5a66c9;border-radius:20px;padding:26px 18px;text-align:center;font-size:1.15rem;font-weight:800;line-height:1.6;color:#dbe1ff}
+  .loading{text-align:center;font-size:1.3rem;font-weight:900;padding:40px 0;color:#cdd4ff}
+
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filter-row button{border:3px solid #5a66c9;background:transparent;color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-size:1.05rem;min-height:50px}
+  .filter-row button.on{background:var(--yellow);border-color:var(--yellow);color:#3a2e00}
+  .rec-amt{font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums;flex:none}
+  .rec-amt.minus{color:var(--red)} .rec-amt.plus{color:#009e83}
+
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0d1338;border-top:3px solid #2a3380;
+    padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 2px;font-size:1.02rem;font-weight:900;min-height:58px;line-height:1.25}
+  nav.tabs button .ic{display:block;font-size:1.45rem;line-height:1.15}
+  nav.tabs button.on{background:var(--yellow);color:#3a2e00}
+
+  #toast{position:fixed;left:50%;bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);
+    background:#fff;color:var(--ink);font-weight:900;font-size:1.1rem;border-radius:16px;padding:14px 20px;box-shadow:0 12px 34px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center;line-height:1.5}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,6,30,.72);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:#fff;color:var(--ink);border-radius:26px 26px 0 0;padding:24px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:100%;max-width:560px}
+  .modal h3{margin:0 0 10px;font-size:1.45rem;font-weight:900;line-height:1.4}
+  .modal p{font-size:1.12rem;font-weight:700;line-height:1.65;margin:0 0 8px}
+  .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .modal .row button{border:0;border-radius:15px;padding:16px;font-size:1.2rem;font-weight:900;min-height:60px}
+  .m-cancel{background:#e8eaff;color:var(--ink)} .m-ok{background:var(--pink);color:#fff}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ 登入畫面 ============ -->
+<section id="loginView">
+  <div class="login-box">
+    <div class="login-card">
+      <h1>詩嫚特舒壓課程<br><span class="hl">家人共用版</span></h1>
+      <p class="login-sub">大家一起預約、扣堂，堂數即時同步不漏記。</p>
+      <div class="seg" role="tablist">
+        <button id="segLogin" class="on" type="button">登入</button>
+        <button id="segSignup" type="button">第一次註冊</button>
+      </div>
+      <form id="authForm">
+        <label class="f" for="authEmail">Email</label>
+        <input class="inp" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label class="f" for="authPassword">密碼（至少 6 碼）</label>
+        <input class="inp" id="authPassword" type="password" autocomplete="current-password" placeholder="請輸入密碼" required minlength="6">
+        <button class="big-btn" id="authSubmit" type="submit">登入</button>
+        <div class="auth-msg" id="authMsg"></div>
+      </form>
+    </div>
+    <div class="setup hidden" id="setupBoxLogin"></div>
+  </div>
+</section>
+
+<!-- ============ 主畫面 ============ -->
+<main id="appView" class="hidden">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="who">登入中：<b id="userEmail"></b></div>
+      <button class="ghost-btn" id="refreshBtn" type="button">↻ 重新整理</button>
+      <button class="ghost-btn" id="logoutBtn" type="button">登出</button>
+    </div>
+
+    <div class="setup hidden" id="setupBoxApp" style="margin:0 0 16px"></div>
+    <div id="loadingBox" class="loading">載入堂數中…</div>
+
+    <div id="mainContent" class="hidden">
+      <!-- 總覽 -->
+      <section data-tab="home">
+        <div class="hero">
+          <div class="cap">全部課程剩餘總堂數</div>
+          <div class="total"><span id="totalRemain">0</span><small> 堂</small></div>
+          <div class="hero-stats">
+            <div><b id="statCourses">0</b><span>項課程</span></div>
+            <div><b id="statPending">0</b><span>待確認預約</span></div>
+            <div><b id="statMonth">0</b><span>本月已扣堂</span></div>
+          </div>
+        </div>
+        <div class="line-row">
+          <a class="line-btn" href="https://page.line.me/qxr3508v" target="_blank" rel="noopener">去詩嫚特 LINE 預約</a>
+          <a class="call-btn" href="tel:+886222770970">☎ 02-2277-0970</a>
+        </div>
+        <h2 class="sec"><span class="bar"></span>各課程剩餘堂數</h2>
+        <div class="course-grid" id="courseGrid"></div>
+        <h2 class="sec"><span class="bar"></span>即將到來的預約</h2>
+        <div id="upcomingList"></div>
+      </section>
+
+      <!-- 預約 -->
+      <section data-tab="booking" class="hidden">
+        <div class="panel">
+          <h3>新增預約</h3>
+          <p class="hint">建好後按「複製訊息＋開 LINE」，貼到詩嫚特 LINE 送出就好。</p>
+          <label class="f">誰要去做？</label>
+          <div class="who-row" data-who="booking">
+            <button type="button" data-type="春弘" class="on">春弘</button>
+            <button type="button" data-type="員工">員工</button>
+            <button type="button" data-type="家人">家人</button>
+          </div>
+          <div class="who-name hidden" data-who-name="booking">
+            <label class="f">姓名（必填）</label>
+            <input class="inp" type="text" placeholder="例如：小明" autocomplete="off">
+            <div class="chips"></div>
+          </div>
+          <label class="f" for="bkCourse">課程</label>
+          <select class="inp" id="bkCourse"></select>
+          <div class="grid2">
+            <div><label class="f" for="bkDate">日期</label><input class="inp" id="bkDate" type="date"></div>
+            <div><label class="f" for="bkTime">時間</label><input class="inp" id="bkTime" type="time" value="14:00"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="f" for="bkSessions">扣幾堂</label><input class="inp" id="bkSessions" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div><label class="f" for="bkNote">備註（可空）</label><input class="inp" id="bkNote" type="text" placeholder="指定老師等"></div>
+          </div>
+          <button class="submit pink" id="bkSubmit" type="button">建立預約</button>
+        </div>
+        <h2 class="sec"><span class="bar"></span>全部預約</h2>
+        <div id="bookingList"></div>
+      </section>
+
+      <!-- 扣堂 -->
+      <section data-tab="deduct" class="hidden">
+        <div class="panel">
+          <h3>直接扣堂</h3>
+          <p class="hint">做完課程馬上扣，堂數立刻更新，大家都看得到。</p>
+          <label class="f">誰做的？</label>
+          <div class="who-row" data-who="deduct">
+            <button type="button" data-type="春弘" class="on">春弘</button>
+            <button type="button" data-type="員工">員工</button>
+            <button type="button" data-type="家人">家人</button>
+          </div>
+          <div class="who-name hidden" data-who-name="deduct">
+            <label class="f">姓名（必填）</label>
+            <input class="inp" type="text" placeholder="例如：小明" autocomplete="off">
+            <div class="chips"></div>
+          </div>
+          <label class="f" for="ddCourse">課程</label>
+          <select class="inp" id="ddCourse"></select>
+          <div class="grid2">
+            <div><label class="f" for="ddSessions">扣幾堂</label><input class="inp" id="ddSessions" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div><label class="f" for="ddDate">日期</label><input class="inp" id="ddDate" type="date"></div>
+          </div>
+          <label class="f" for="ddNote">備註（可空）</label>
+          <input class="inp" id="ddNote" type="text" placeholder="例如：做完很舒服">
+          <button class="submit teal" id="ddSubmit" type="button">確認扣堂</button>
+        </div>
+        <h2 class="sec"><span class="bar"></span>最近扣堂紀錄</h2>
+        <div id="recentLedger"></div>
+      </section>
+
+      <!-- 購買 -->
+      <section data-tab="buy" class="hidden">
+        <div class="panel">
+          <h3>購買／加堂</h3>
+          <p class="hint">買了新堂數在這裡登記，費用一起記，每堂單價自動算。</p>
+          <label class="f" for="buyCourse">課程（選現有的，或選「＋新增課程」）</label>
+          <select class="inp" id="buyCourse"></select>
+          <div id="buyNewWrap" class="hidden">
+            <label class="f" for="buyNewName">新課程名稱</label>
+            <input class="inp" id="buyNewName" type="text" placeholder="例如：全身按摩60分">
+          </div>
+          <div class="grid2">
+            <div><label class="f" for="buySessions">買幾堂</label><input class="inp" id="buySessions" type="number" min="1" max="999" placeholder="例如：50" inputmode="numeric"></div>
+            <div><label class="f" for="buyCost">總費用（元）</label><input class="inp" id="buyCost" type="number" min="0" placeholder="例如：30000" inputmode="numeric"></div>
+          </div>
+          <div class="per-session" id="perSession"></div>
+          <div class="grid2">
+            <div><label class="f" for="buyDate">購買日期</label><input class="inp" id="buyDate" type="date"></div>
+            <div><label class="f" for="buyNote">備註（可空）</label><input class="inp" id="buyNote" type="text" placeholder="活動方案等"></div>
+          </div>
+          <button class="submit orange" id="buySubmit" type="button">登記購買並加堂</button>
+        </div>
+        <h2 class="sec"><span class="bar"></span>購買紀錄</h2>
+        <div id="purchaseList"></div>
+      </section>
+
+      <!-- 紀錄 -->
+      <section data-tab="records" class="hidden">
+        <h2 class="sec" style="margin-top:4px"><span class="bar"></span>全部紀錄</h2>
+        <div class="filter-row" id="recFilter">
+          <button type="button" data-f="all" class="on">全部</button>
+          <button type="button" data-f="deduct">扣堂</button>
+          <button type="button" data-f="buy">購買</button>
+        </div>
+        <div id="recordList"></div>
+        <div class="panel" style="margin-top:22px">
+          <h3>管理員工具</h3>
+          <p class="hint">資料表還沒建好時，複製 SQL 到 Supabase 的 SQL Editor 按 Run。</p>
+          <button class="submit orange" id="copySqlBtn" type="button" style="margin-top:6px">複製 SQL 建置檔</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <div class="inner">
+      <button type="button" data-go="home" class="on"><span class="ic">🏠</span>總覽</button>
+      <button type="button" data-go="booking"><span class="ic">📅</span>預約</button>
+      <button type="button" data-go="deduct"><span class="ic">✂️</span>扣堂</button>
+      <button type="button" data-go="buy"><span class="ic">🛒</span>購買</button>
+      <button type="button" data-go="records"><span class="ic">🧾</span>紀錄</button>
+    </div>
+  </nav>
+</main>
+
+<div id="toast" role="status"></div>
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* ================= Supabase 設定（anon 公開金鑰，可放前端） ================= */
+var SUPABASE_URL = "https://tzrcsmghtkighhrlpdst.supabase.co";
+var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cmNzbWdodGtpZ2hocmxwZHN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc3MTcsImV4cCI6MjExMzQyMzcxN30.3iQNFUkLgbK4bvt2aqA2RR-qiCRx-yA5kUUm4RBNEAs";
+var LINE_URL = "https://page.line.me/qxr3508v";
+
+var session = null; /* {access_token, user:{email}} 只放記憶體 */
+var state = { courses:[], bookings:[], ledger:[], purchases:[], people:[], tablesMissing:false, recFilter:"all" };
+var whoState = { booking:{type:"春弘"}, deduct:{type:"春弘"} };
+var COLORS = ["#ff2e88","#245bff","#00c9a7","#ff7a00","#7c3aed","#e60023","#0090d9","#d97706","#059669","#db2777","#4f46e5","#0d9488"];
+
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDate(ds){if(!ds)return "";var p=String(ds).slice(0,10).split("-");if(p.length<3)return ds;
+  var d=new Date(+p[0],+p[1]-1,+p[2]);var w="日一二三四五六"[d.getDay()];
+  return p[0]+"/"+(+p[1])+"/"+(+p[2])+"（週"+w+"）"}
+function money(n){return "NT$"+Number(n||0).toLocaleString("zh-TW")}
+function whoLabel(t,n){return t==="春弘"?"春弘":(t+"・"+(n||""))}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
+
+/* ================= API ================= */
+function apiHeaders(extra){
+  var h={"apikey":SUPABASE_ANON,"Content-Type":"application/json",
+    "Authorization":"Bearer "+(session?session.access_token:SUPABASE_ANON)};
+  if(extra)for(var k in extra)h[k]=extra[k];
+  return h;
+}
+function api(path,opts){
+  opts=opts||{};
+  return fetch(SUPABASE_URL+path,{method:opts.method||"GET",headers:apiHeaders(opts.headers),
+    body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+    return r.text().then(function(txt){
+      var data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
+      if(!r.ok){var err=new Error((data&&(data.message||data.msg||data.error_description||data.error))||("HTTP "+r.status));
+        err.code=data&&data.code;err.status=r.status;throw err}
+      return data;
+    });
+  });
+}
+function rest(table,query){return api("/rest/v1/"+table+(query?"?"+query:""))}
+function insertRow(table,row){return api("/rest/v1/"+table,{method:"POST",body:row,headers:{"Prefer":"return=representation"}})
+  .then(function(d){return Array.isArray(d)?d[0]:d})}
+function patchRow(table,id,patch){return api("/rest/v1/"+table+"?id=eq."+id,{method:"PATCH",body:patch,headers:{"Prefer":"return=representation"}})
+  .then(function(d){return Array.isArray(d)?d[0]:d})}
+function deleteRow(table,id){return api("/rest/v1/"+table+"?id=eq."+id,{method:"DELETE"})}
+function rpc(fn,args){return api("/rest/v1/rpc/"+fn,{method:"POST",body:args})}
+
+/* ================= SQL 建置檔 ================= */
+var SETUP_SQL = [
+"-- 舒壓課程家人共用版：Supabase 建置檔",
+"-- 用法：Supabase 左邊選單 SQL Editor → New query → 貼上整段 → Run",
+"",
+"create table if not exists public.courses (",
+"  id bigint generated always as identity primary key,",
+"  name text not null unique,",
+"  remaining int not null default 0 check (remaining >= 0),",
+"  total int not null default 0,",
+"  used int not null default 0,",
+"  sort_order int not null default 0,",
+"  note text default '',",
+"  created_at timestamptz not null default now(),",
+"  updated_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.bookings (",
+"  id bigint generated always as identity primary key,",
+"  course_id bigint references public.courses(id) on delete set null,",
+"  course_name text not null,",
+"  who_type text not null default '春弘',",
+"  who_name text default '',",
+"  booking_date date not null,",
+"  booking_time text default '',",
+"  sessions int not null default 1,",
+"  status text not null default '待確認',",
+"  note text default '',",
+"  created_by text default '',",
+"  created_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.ledger (",
+"  id bigint generated always as identity primary key,",
+"  course_id bigint references public.courses(id) on delete set null,",
+"  course_name text not null,",
+"  who_type text not null default '春弘',",
+"  who_name text default '',",
+"  sessions int not null default 1,",
+"  action text not null default '扣堂',",
+"  ledger_date date not null default current_date,",
+"  note text default '',",
+"  booking_id bigint,",
+"  undone boolean not null default false,",
+"  created_by text default '',",
+"  created_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.purchases (",
+"  id bigint generated always as identity primary key,",
+"  course_id bigint references public.courses(id) on delete set null,",
+"  course_name text not null,",
+"  sessions int not null default 0,",
+"  total_cost numeric not null default 0,",
+"  per_session numeric not null default 0,",
+"  purchase_date date not null default current_date,",
+"  note text default '',",
+"  created_by text default '',",
+"  created_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.people (",
+"  id bigint generated always as identity primary key,",
+"  who_type text not null,",
+"  name text not null,",
+"  created_at timestamptz not null default now(),",
+"  unique (who_type, name)",
+");",
+"",
+"alter table public.courses enable row level security;",
+"alter table public.bookings enable row level security;",
+"alter table public.ledger enable row level security;",
+"alter table public.purchases enable row level security;",
+"alter table public.people enable row level security;",
+"",
+"do $$ declare t text; begin",
+"  foreach t in array array['courses','bookings','ledger','purchases','people'] loop",
+"    execute format('drop policy if exists family_all on public.%I', t);",
+"    execute format('create policy family_all on public.%I for all to authenticated using (true) with check (true)', t);",
+"    execute format('grant select, insert, update, delete on public.%I to authenticated', t);",
+"  end loop;",
+"end $$;",
+"grant usage, select on all sequences in schema public to authenticated;",
+"",
+"-- 原子扣堂／加堂（避免兩個人同時扣堂算錯）",
+"create or replace function public.deduct_course(p_course_id bigint, p_sessions int)",
+"returns setof public.courses language plpgsql security definer set search_path = public as $$",
+"begin",
+"  return query update public.courses",
+"    set remaining = remaining - p_sessions, used = used + p_sessions, updated_at = now()",
+"    where id = p_course_id and remaining >= p_sessions returning *;",
+"end $$;",
+"",
+"create or replace function public.add_course(p_course_id bigint, p_sessions int, p_is_purchase boolean default true)",
+"returns setof public.courses language plpgsql security definer set search_path = public as $$",
+"begin",
+"  return query update public.courses set",
+"    remaining = remaining + p_sessions,",
+"    total = case when p_is_purchase then total + p_sessions else total end,",
+"    used = case when p_is_purchase then used else greatest(used - p_sessions, 0) end,",
+"    updated_at = now()",
+"    where id = p_course_id returning *;",
+"end $$;",
+"",
+"grant execute on function public.deduct_course(bigint,int) to authenticated;",
+"grant execute on function public.add_course(bigint,int,boolean) to authenticated;",
+"",
+"-- 初始課程與堂數（2026/12/21 統計，共 516 堂）",
+"insert into public.courses (name, remaining, total, used, sort_order) values",
+"  ('點音波', 49, 49, 0, 1),",
+"  ('臉+女神機', 45, 50, 5, 2),",
+"  ('顱釋重負', 18, 18, 0, 3),",
+"  ('筋膜刀', 57, 72, 15, 4),",
+"  ('全身+檀金60分+眼額', 72, 72, 0, 5),",
+"  ('全身手技60', 6, 6, 0, 6),",
+"  ('全身加石墨烯', 29, 29, 0, 7),",
+"  ('員工綜合卡（做臉或身體）', 100, 100, 0, 8),",
+"  ('80堂綜合卡（開背穴或石墨烯局部）', 80, 80, 0, 9),",
+"  ('全身+檀金50分+眼額', 60, 60, 0, 10)",
+"on conflict (name) do nothing;"
+].join("\n");
+
+function setupHTML(){
+  return "<h2>⚠ 資料表還沒建好（管理員看這裡）</h2>"+
+  "<p>家人共用版的雲端資料表還不存在，請管理員先完成一次性建置：</p><ol>"+
+  "<li>開 Supabase 專案，左邊選單點 <b>SQL Editor</b></li>"+
+  "<li>點 <b>New query</b>，把下面複製的 SQL 整段貼上</li>"+
+  "<li>按 <b>Run</b>，看到 Success 就建好了（10 項課程、516 堂會自動建入）</li>"+
+  "<li>（建議）Authentication → Providers → Email，關閉 <b>Confirm email</b>，家人註冊後就能直接登入</li></ol>"+
+  '<button type="button" class="copy-sql" data-copy-sql>複製 SQL 建置檔</button>';
+}
+function showSetup(){
+  ["setupBoxLogin","setupBoxApp"].forEach(function(id){
+    var el=document.getElementById(id);el.innerHTML=setupHTML();el.classList.remove("hidden");
+  });
+  bindCopySql();
+}
+function hideSetup(){
+  ["setupBoxLogin","setupBoxApp"].forEach(function(id){document.getElementById(id).classList.add("hidden")});
+}
+function copyText(text){
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){return true},function(){return fallback()});
+  }
+  return Promise.resolve(fallback());
+}
+function bindCopySql(){
+  $$("[data-copy-sql]").forEach(function(b){
+    b.onclick=function(){copyText(SETUP_SQL).then(function(ok){
+      toast(ok?"SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})};
+  });
+}
+$("#copySqlBtn").onclick=function(){copyText(SETUP_SQL).then(function(ok){
+  toast(ok?"SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})};
+
+/* 探測資料表是否存在（未登入也能判斷） */
+function probeTables(){
+  return rest("courses","select=id&limit=1").then(function(){state.tablesMissing=false;hideSetup()})
+  .catch(function(e){
+    if(e.code==="PGRST205"||e.status===404){state.tablesMissing=true;showSetup()}
+  });
+}
+
+/* ================= 登入 ================= */
+var authMode="login";
+function setAuthMode(m){
+  authMode=m;
+  $("#segLogin").classList.toggle("on",m==="login");
+  $("#segSignup").classList.toggle("on",m==="signup");
+  $("#authSubmit").textContent=m==="login"?"登入":"註冊並登入";
+  $("#authPassword").autocomplete=m==="login"?"current-password":"new-password";
+  authMsg("");
+}
+$("#segLogin").onclick=function(){setAuthMode("login")};
+$("#segSignup").onclick=function(){setAuthMode("signup")};
+function authMsg(msg,kind){
+  var el=$("#authMsg");el.textContent=msg||"";
+  el.className="auth-msg"+(msg?" "+(kind||"err"):"");
+}
+function translateAuthError(m){
+  if(/Invalid login credentials/i.test(m))return "Email 或密碼不正確，請再確認一次。";
+  if(/already registered|already exists/i.test(m))return "這個 Email 已經註冊過了，請直接登入。";
+  if(/Email not confirmed/i.test(m))return "這個帳號還沒完成 Email 確認，請先到信箱點確認連結，再回來登入。";
+  if(/Password should be/i.test(m))return "密碼至少要 6 碼。";
+  if(/valid email|invalid.*email/i.test(m))return "Email 格式不正確，請再確認。";
+  if(/rate limit|too many/i.test(m))return "嘗試太多次了，請等一下再試。";
+  return "出錯了："+m;
+}
+$("#authForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var email=$("#authEmail").value.trim(),password=$("#authPassword").value;
+  var btn=$("#authSubmit");btn.disabled=true;btn.textContent="處理中…";authMsg("");
+  var path=authMode==="login"?"/auth/v1/token?grant_type=password":"/auth/v1/signup";
+  api(path,{method:"POST",body:{email:email,password:password}}).then(function(data){
+    if(data&&data.access_token){
+      session={access_token:data.access_token,user:data.user||{email:email}};
+      enterApp();
+    }else{
+      authMsg("註冊成功！請到信箱點確認連結，確認後回來登入。（若管理員已關閉 Email 確認，可直接切換到「登入」）","ok");
+      setAuthModeKeepMsg();
+    }
+  }).catch(function(e){authMsg(translateAuthError(e.message))})
+  .then(function(){btn.disabled=false;btn.textContent=authMode==="login"?"登入":"註冊並登入"});
+});
+function setAuthModeKeepMsg(){
+  authMode="login";
+  $("#segLogin").classList.add("on");$("#segSignup").classList.remove("on");
+  $("#authSubmit").textContent="登入";
+}
+$("#logoutBtn").onclick=function(){
+  api("/auth/v1/logout",{method:"POST"}).catch(function(){});
+  session=null;
+  $("#appView").classList.add("hidden");$("#loginView").classList.remove("hidden");
+  toast("已登出");
+};
+
+function enterApp(){
+  $("#loginView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#userEmail").textContent=session.user.email||"";
+  loadAll();
+}
+
+/* ================= 載入資料 ================= */
+function loadAll(){
+  $("#loadingBox").classList.remove("hidden");
+  Promise.all([
+    rest("courses","select=*&order=sort_order.asc,id.asc"),
+    rest("bookings","select=*&order=booking_date.asc,booking_time.asc,id.asc"),
+    rest("ledger","select=*&order=created_at.desc&limit=300"),
+    rest("purchases","select=*&order=created_at.desc&limit=200"),
+    rest("people","select=*&order=name.asc")
+  ]).then(function(r){
+    state.courses=r[0]||[];state.bookings=r[1]||[];state.ledger=r[2]||[];
+    state.purchases=r[3]||[];state.people=r[4]||[];
+    state.tablesMissing=false;hideSetup();
+    $("#loadingBox").classList.add("hidden");
+    $("#mainContent").classList.remove("hidden");
+    renderAll(true);
+  }).catch(function(e){
+    $("#loadingBox").classList.add("hidden");
+    if(e.code==="PGRST205"||e.status===404){state.tablesMissing=true;showSetup();
+      toast("資料表還沒建好，請管理員執行 SQL 建置檔")}
+    else if(e.status===401){toast("登入已過期，請重新登入");$("#logoutBtn").click()}
+    else toast("載入失敗："+e.message);
+  });
+}
+$("#refreshBtn").onclick=function(){loadAll();toast("重新整理中…")};
+
+/* ================= 渲染 ================= */
+function courseById(id){for(var i=0;i<state.courses.length;i++)if(String(state.courses[i].id)===String(id))return state.courses[i];return null}
+function animateNum(el,to){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to;return}
+  var start=performance.now(),dur=800;
+  function step(t){var p=Math.min((t-start)/dur,1);var e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+function renderAll(animate){
+  var total=state.courses.reduce(function(s,c){return s+(+c.remaining||0)},0);
+  if(animate)animateNum($("#totalRemain"),total);else $("#totalRemain").textContent=total;
+  $("#statCourses").textContent=state.courses.length;
+  $("#statPending").textContent=state.bookings.filter(function(b){return b.status==="待確認"}).length;
+  var ym=todayStr().slice(0,7);
+  $("#statMonth").textContent=state.ledger.filter(function(l){
+    return !l.undone&&String(l.ledger_date||"").slice(0,7)===ym})
+    .reduce(function(s,l){return s+(+l.sessions||0)},0);
+
+  $("#courseGrid").innerHTML=state.courses.map(function(c,i){
+    var low=(+c.remaining)<=5;
+    return '<div class="course'+(low?" low":"")+'">'+
+      '<div class="dot" style="background:'+COLORS[i%COLORS.length]+'"></div>'+
+      '<div class="info"><div class="name">'+esc(c.name)+(low?'<span class="low-tag">快用完了</span>':"")+'</div>'+
+      '<div class="meta">共 '+(+c.total||0)+' 堂・已用 '+(+c.used||0)+' 堂</div></div>'+
+      '<div class="remain"><b>'+(+c.remaining||0)+'</b><span>剩餘堂數</span></div></div>';
+  }).join("")||'<div class="empty">還沒有課程資料</div>';
+
+  var today=todayStr();
+  var upcoming=state.bookings.filter(function(b){
+    return (b.status==="待確認"||b.status==="已確認")&&String(b.booking_date)>=today});
+  $("#upcomingList").innerHTML=upcoming.length?upcoming.map(bookingHTML).join("")
+    :'<div class="empty">目前沒有即將到來的預約<br>點下方「預約」新增一筆吧</div>';
+
+  $("#bookingList").innerHTML=state.bookings.length?
+    state.bookings.slice().reverse().map(bookingHTML).join("")
+    :'<div class="empty">還沒有預約紀錄</div>';
+
+  $("#recentLedger").innerHTML=state.ledger.length?
+    state.ledger.slice(0,20).map(ledgerHTML).join("")
+    :'<div class="empty">還沒有扣堂紀錄</div>';
+
+  $("#purchaseList").innerHTML=state.purchases.length?
+    state.purchases.map(purchaseHTML).join("")
+    :'<div class="empty">還沒有購買紀錄</div>';
+
+  renderRecords();
+  fillCourseSelects();
+  renderChips();
+}
+function statusBadge(s){
+  var cls=s==="待確認"?"wait":s==="已確認"?"ok":s==="已完成"?"done":"cancel";
+  return '<span class="badge '+cls+'">'+esc(s)+"</span>";
+}
+function bookingMsg(b){
+  return "您好，我想預約詩嫚特新莊店課程：\n"+
+    "預約人："+whoLabel(b.who_type,b.who_name)+"\n"+
+    "課程："+b.course_name+"（"+b.sessions+"堂）\n"+
+    "時間："+fmtDate(b.booking_date)+(b.booking_time?" "+String(b.booking_time).slice(0,5):"")+
+    (b.note?"\n備註："+b.note:"")+
+    "\n麻煩協助確認，謝謝！";
+}
+function bookingHTML(b){
+  var active=(b.status==="待確認"||b.status==="已確認");
+  var h='<div class="item"><div class="row1"><div class="title">'+esc(b.course_name)+'</div>'+statusBadge(b.status)+"</div>"+
+    '<div class="detail"><b>'+esc(whoLabel(b.who_type,b.who_name))+"</b>・"+esc(fmtDate(b.booking_date))+
+    (b.booking_time?" "+esc(String(b.booking_time).slice(0,5)):"")+"・"+b.sessions+" 堂"+
+    (b.note?"<br>備註："+esc(b.note):"")+"</div>";
+  if(active){
+    h+='<div class="preview hidden" id="prev-'+b.id+'">'+esc(bookingMsg(b))+"</div>"+
+    '<div class="actions">'+
+    '<button type="button" class="a-line" data-act="line" data-id="'+b.id+'">複製訊息＋開 LINE</button>'+
+    '<button type="button" class="a-plain" data-act="preview" data-id="'+b.id+'">預覽訊息</button>'+
+    (b.status==="待確認"?'<button type="button" class="a-confirm" data-act="confirm" data-id="'+b.id+'">店家已確認</button>':"")+
+    '<button type="button" class="a-deduct" data-act="complete" data-id="'+b.id+'">做完了・扣堂</button>'+
+    '<button type="button" class="a-danger" data-act="cancel" data-id="'+b.id+'">取消預約</button>'+
+    "</div>";
+  }else{
+    h+='<div class="actions"><button type="button" class="a-danger" data-act="delete" data-id="'+b.id+'">刪除這筆</button></div>';
+  }
+  return h+"</div>";
+}
+function ledgerHTML(l){
+  return '<div class="item"><div class="row1"><div class="title">'+esc(l.course_name)+
+    (l.undone?' <span class="badge cancel">已復原</span>':"")+'</div>'+
+    '<div class="rec-amt minus">−'+l.sessions+" 堂</div></div>"+
+    '<div class="detail"><b>'+esc(whoLabel(l.who_type,l.who_name))+"</b>・"+esc(fmtDate(l.ledger_date))+
+    (l.note?"<br>備註："+esc(l.note):"")+"</div>"+
+    (!l.undone?'<div class="actions"><button type="button" class="a-plain" data-undo="'+l.id+'">扣錯了・復原堂數</button></div>':"")+
+    "</div>";
+}
+function purchaseHTML(p){
+  return '<div class="item"><div class="row1"><div class="title">'+esc(p.course_name)+'</div>'+
+    '<div class="rec-amt plus">＋'+p.sessions+" 堂</div></div>"+
+    '<div class="detail">'+esc(fmtDate(p.purchase_date))+"・總費用 <b>"+money(p.total_cost)+"</b>・每堂 "+money(Math.round(p.per_session||0))+
+    (p.note?"<br>備註："+esc(p.note):"")+"</div></div>";
+}
+function renderRecords(){
+  var items=[];
+  state.ledger.forEach(function(l){items.push({kind:"deduct",date:l.created_at,html:ledgerHTML(l)})});
+  state.purchases.forEach(function(p){items.push({kind:"buy",date:p.created_at,html:purchaseHTML(p)})});
+  items.sort(function(a,b){return String(b.date)<String(a.date)?-1:1});
+  if(state.recFilter!=="all")items=items.filter(function(i){return i.kind===state.recFilter});
+  $("#recordList").innerHTML=items.length?items.map(function(i){return i.html}).join("")
+    :'<div class="empty">還沒有紀錄</div>';
+}
+$("#recFilter").addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  $$("#recFilter button").forEach(function(x){x.classList.toggle("on",x===b)});
+  state.recFilter=b.dataset.f;renderRecords();
+});
+
+function fillCourseSelects(){
+  var opts=state.courses.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.name)+"（剩 "+(+c.remaining||0)+" 堂）</option>"}).join("");
+  ["bkCourse","ddCourse"].forEach(function(id){
+    var el=document.getElementById(id),v=el.value;el.innerHTML=opts;if(v)el.value=v;
+  });
+  var buy=$("#buyCourse"),bv=buy.value;
+  buy.innerHTML=opts+'<option value="__new__">＋ 新增課程</option>';
+  if(bv)buy.value=bv;
+  $("#buyNewWrap").classList.toggle("hidden",buy.value!=="__new__");
+}
+$("#buyCourse").addEventListener("change",function(){
+  $("#buyNewWrap").classList.toggle("hidden",this.value!=="__new__")});
+
+/* ================= 誰去做（春弘/員工/家人） ================= */
+$$(".who-row").forEach(function(row){
+  var key=row.dataset.who;
+  row.addEventListener("click",function(ev){
+    var b=ev.target.closest("button");if(!b)return;
+    whoState[key].type=b.dataset.type;
+    row.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});
+    var wrap=document.querySelector('[data-who-name="'+key+'"]');
+    wrap.classList.toggle("hidden",whoState[key].type==="春弘");
+    renderChips();
+    if(whoState[key].type!=="春弘")wrap.querySelector("input").focus();
+  });
+});
+function whoName(key){
+  if(whoState[key].type==="春弘")return "";
+  return document.querySelector('[data-who-name="'+key+'"] input').value.trim();
+}
+function validateWho(key){
+  if(whoState[key].type!=="春弘"&&!whoName(key)){
+    toast("請填"+whoState[key].type+"的姓名，方便做紀錄");
+    document.querySelector('[data-who-name="'+key+'"] input').focus();
+    return false;
+  }
+  return true;
+}
+function renderChips(){
+  ["booking","deduct"].forEach(function(key){
+    var wrap=document.querySelector('[data-who-name="'+key+'"]');
+    var chips=wrap.querySelector(".chips");
+    var names=state.people.filter(function(p){return p.who_type===whoState[key].type});
+    chips.innerHTML=names.map(function(p){
+      return '<button type="button" data-name="'+esc(p.name)+'">'+esc(p.name)+"</button>"}).join("");
+    chips.querySelectorAll("button").forEach(function(b){
+      b.onclick=function(){wrap.querySelector("input").value=b.dataset.name};
+    });
+  });
+}
+function rememberPerson(type,name){
+  if(type==="春弘"||!name)return Promise.resolve();
+  if(state.people.some(function(p){return p.who_type===type&&p.name===name}))return Promise.resolve();
+  return insertRow("people",{who_type:type,name:name}).then(function(row){
+    if(row)state.people.push(row);
+  }).catch(function(){});
+}
+
+/* ================= 確認彈窗 ================= */
+function confirmModal(title,body,okText){
+  return new Promise(function(resolve){
+    var root=$("#modalRoot");
+    root.innerHTML='<div class="modal-bg"><div class="modal"><h3>'+esc(title)+"</h3><p>"+esc(body)+'</p>'+
+      '<div class="row"><button type="button" class="m-cancel">先不要</button>'+
+      '<button type="button" class="m-ok">'+esc(okText||"確定")+"</button></div></div></div>";
+    function done(v){root.innerHTML="";resolve(v)}
+    root.querySelector(".m-cancel").onclick=function(){done(false)};
+    root.querySelector(".m-ok").onclick=function(){done(true)};
+    root.querySelector(".modal-bg").addEventListener("click",function(e){if(e.target===this)done(false)});
+  });
+}
+
+/* ================= 扣堂核心 ================= */
+function deductCourse(course,sessions){
+  return rpc("deduct_course",{p_course_id:course.id,p_sessions:sessions}).then(function(rows){
+    if(!rows||!rows.length)throw new Error("堂數不足："+course.name+" 只剩 "+course.remaining+" 堂");
+    return rows[0];
+  }).catch(function(e){
+    if(/堂數不足/.test(e.message))throw e;
+    /* RPC 不存在時退回一般更新 */
+    if((+course.remaining)<sessions)throw new Error("堂數不足："+course.name+" 只剩 "+course.remaining+" 堂");
+    return patchRow("courses",course.id,{
+      remaining:(+course.remaining)-sessions,used:(+course.used||0)+sessions,
+      updated_at:new Date().toISOString()});
+  });
+}
+function addCourse(course,sessions,isPurchase){
+  return rpc("add_course",{p_course_id:course.id,p_sessions:sessions,p_is_purchase:!!isPurchase})
+  .then(function(rows){return rows&&rows[0]})
+  .catch(function(){
+    return patchRow("courses",course.id,{
+      remaining:(+course.remaining)+sessions,
+      total:isPurchase?(+course.total||0)+sessions:(+course.total||0),
+      used:isPurchase?(+course.used||0):Math.max((+course.used||0)-sessions,0),
+      updated_at:new Date().toISOString()});
+  });
+}
+function doDeduct(course,whoType,name,sessions,date,note,bookingId){
+  return deductCourse(course,sessions).then(function(updated){
+    return insertRow("ledger",{course_id:course.id,course_name:course.name,who_type:whoType,
+      who_name:name,sessions:sessions,action:"扣堂",ledger_date:date,note:note||"",
+      booking_id:bookingId||null,created_by:session.user.email||""}).then(function(){
+      return updated;
+    });
+  });
+}
+
+/* ================= 預約動作 ================= */
+$("#bkSubmit").onclick=function(){
+  if(!validateWho("booking"))return;
+  var course=courseById($("#bkCourse").value);
+  if(!course){toast("請先選課程");return}
+  var date=$("#bkDate").value;
+  if(!date){toast("請選預約日期");return}
+  var sessions=Math.max(1,parseInt($("#bkSessions").value,10)||1);
+  var btn=this;btn.disabled=true;btn.textContent="建立中…";
+  var type=whoState.booking.type,name=whoName("booking");
+  insertRow("bookings",{course_id:course.id,course_name:course.name,who_type:type,who_name:name,
+    booking_date:date,booking_time:$("#bkTime").value||"",sessions:sessions,status:"待確認",
+    note:$("#bkNote").value.trim(),created_by:session.user.email||""})
+  .then(function(){return rememberPerson(type,name)})
+  .then(function(){toast("預約建立好了，按「複製訊息＋開 LINE」傳給店家確認");$("#bkNote").value="";loadAll()})
+  .catch(function(e){toast("建立失敗："+e.message)})
+  .then(function(){btn.disabled=false;btn.textContent="建立預約"});
+};
+
+document.addEventListener("click",function(ev){
+  var undoBtn=ev.target.closest("[data-undo]");
+  if(undoBtn){undoLedger(+undoBtn.dataset.undo);return}
+  var b=ev.target.closest("[data-act]");if(!b)return;
+  var id=+b.dataset.id;
+  var bk=null;state.bookings.forEach(function(x){if(x.id===id)bk=x});
+  if(!bk)return;
+  var act=b.dataset.act;
+  if(act==="preview"){
+    var p=document.getElementById("prev-"+id);if(p)p.classList.toggle("hidden");
+  }else if(act==="line"){
+    var msg=bookingMsg(bk);
+    /* 同步複製後立刻開 LINE，避免瀏覽器擋彈窗 */
+    var ta=document.createElement("textarea");ta.value=msg;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);
+    if(!ok&&navigator.clipboard)navigator.clipboard.writeText(msg).catch(function(){});
+    window.open(LINE_URL,"_blank");
+    toast("預約訊息已複製，到 LINE 貼上送出就好");
+  }else if(act==="confirm"){
+    patchRow("bookings",id,{status:"已確認"}).then(function(){toast("已標記店家確認");loadAll()})
+      .catch(function(e){toast("失敗："+e.message)});
+  }else if(act==="complete"){
+    var course=courseById(bk.course_id);
+    if(!course){toast("找不到這門課程，無法扣堂");return}
+    confirmModal("做完了，扣 "+bk.sessions+" 堂？",
+      whoLabel(bk.who_type,bk.who_name)+"・"+bk.course_name+"，目前剩 "+course.remaining+" 堂，扣完剩 "+(course.remaining-bk.sessions)+" 堂。",
+      "扣堂").then(function(yes){
+      if(!yes)return;
+      doDeduct(course,bk.who_type,bk.who_name,bk.sessions,todayStr(),bk.note||"",bk.id)
+      .then(function(){return patchRow("bookings",id,{status:"已完成"})})
+      .then(function(){toast("扣堂完成，紀錄已保存");loadAll()})
+      .catch(function(e){toast(e.message)});
+    });
+  }else if(act==="cancel"){
+    confirmModal("取消這筆預約？",whoLabel(bk.who_type,bk.who_name)+"・"+bk.course_name+"・"+fmtDate(bk.booking_date),"取消預約")
+    .then(function(yes){if(!yes)return;
+      patchRow("bookings",id,{status:"已取消"}).then(function(){toast("預約已取消");loadAll()})
+        .catch(function(e){toast("失敗："+e.message)})});
+  }else if(act==="delete"){
+    confirmModal("刪除這筆預約紀錄？","刪掉就找不回來了。","刪除")
+    .then(function(yes){if(!yes)return;
+      deleteRow("bookings",id).then(function(){toast("已刪除");loadAll()})
+        .catch(function(e){toast("失敗："+e.message)})});
+  }
+});
+
+/* ================= 直接扣堂 ================= */
+$("#ddSubmit").onclick=function(){
+  if(!validateWho("deduct"))return;
+  var course=courseById($("#ddCourse").value);
+  if(!course){toast("請先選課程");return}
+  var sessions=Math.max(1,parseInt($("#ddSessions").value,10)||1);
+  var type=whoState.deduct.type,name=whoName("deduct");
+  var date=$("#ddDate").value||todayStr();
+  confirmModal("確認扣 "+sessions+" 堂？",
+    whoLabel(type,name)+"・"+course.name+"，目前剩 "+course.remaining+" 堂，扣完剩 "+(course.remaining-sessions)+" 堂。",
+    "扣堂").then(function(yes){
+    if(!yes)return;
+    var btn=$("#ddSubmit");btn.disabled=true;btn.textContent="扣堂中…";
+    doDeduct(course,type,name,sessions,date,$("#ddNote").value.trim(),null)
+    .then(function(){return rememberPerson(type,name)})
+    .then(function(){toast("扣堂完成："+course.name+" 剩 "+(course.remaining-sessions)+" 堂");$("#ddNote").value="";loadAll()})
+    .catch(function(e){toast(e.message)})
+    .then(function(){btn.disabled=false;btn.textContent="確認扣堂"});
+  });
+};
+function undoLedger(id){
+  var l=null;state.ledger.forEach(function(x){if(x.id===id)l=x});
+  if(!l||l.undone)return;
+  var course=courseById(l.course_id);
+  confirmModal("復原這筆扣堂？",whoLabel(l.who_type,l.who_name)+"・"+l.course_name+"，把 "+l.sessions+" 堂加回去。","復原")
+  .then(function(yes){
+    if(!yes)return;
+    var p=course?addCourse(course,l.sessions,false):Promise.resolve();
+    p.then(function(){return patchRow("ledger",id,{undone:true})})
+     .then(function(){toast("已復原 "+l.sessions+" 堂");loadAll()})
+     .catch(function(e){toast("復原失敗："+e.message)});
+  });
+}
+
+/* ================= 購買加堂 ================= */
+function updatePerSession(){
+  var s=parseInt($("#buySessions").value,10),c=parseFloat($("#buyCost").value);
+  $("#perSession").textContent=(s>0&&c>=0)?"每堂約 "+money(Math.round(c/s)):"";
+}
+$("#buySessions").addEventListener("input",updatePerSession);
+$("#buyCost").addEventListener("input",updatePerSession);
+$("#buySubmit").onclick=function(){
+  var sessions=parseInt($("#buySessions").value,10);
+  var cost=parseFloat($("#buyCost").value);
+  if(!(sessions>0)){toast("請填買幾堂");return}
+  if(!(cost>=0)||$("#buyCost").value===""){toast("請填總費用");return}
+  var date=$("#buyDate").value||todayStr();
+  var note=$("#buyNote").value.trim();
+  var btn=this;btn.disabled=true;btn.textContent="登記中…";
+  var coursePromise;
+  if($("#buyCourse").value==="__new__"){
+    var name=$("#buyNewName").value.trim();
+    if(!name){toast("請填新課程名稱");btn.disabled=false;btn.textContent="登記購買並加堂";return}
+    var exist=state.courses.filter(function(c){return c.name===name})[0];
+    coursePromise=exist?Promise.resolve(exist)
+      :insertRow("courses",{name:name,remaining:0,total:0,used:0,
+          sort_order:state.courses.length+1});
+  }else{
+    coursePromise=Promise.resolve(courseById($("#buyCourse").value));
+  }
+  coursePromise.then(function(course){
+    if(!course)throw new Error("請先選課程");
+    return addCourse(course,sessions,true).then(function(){
+      return insertRow("purchases",{course_id:course.id,course_name:course.name,sessions:sessions,
+        total_cost:cost,per_session:Math.round((cost/sessions)*100)/100,purchase_date:date,
+        note:note,created_by:session.user.email||""});
+    }).then(function(){return course});
+  }).then(function(course){
+    toast("已加 "+sessions+" 堂到「"+course.name+"」");
+    $("#buySessions").value="";$("#buyCost").value="";$("#buyNote").value="";$("#buyNewName").value="";
+    updatePerSession();loadAll();
+  }).catch(function(e){toast("登記失敗："+e.message)})
+  .then(function(){btn.disabled=false;btn.textContent="登記購買並加堂"});
+};
+
+/* ================= 分頁切換 ================= */
+$$("nav.tabs button").forEach(function(b){
+  b.onclick=function(){
+    $$("nav.tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+    $$("[data-tab]").forEach(function(s){s.classList.toggle("hidden",s.dataset.tab!==b.dataset.go)});
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+/* ================= 初始化 ================= */
+$("#bkDate").value=todayStr();
+$("#ddDate").value=todayStr();
+$("#buyDate").value=todayStr();
+probeTables();
+</script>
+</body>
+</html>
