@@ -95,7 +95,13 @@
   @media(max-width:520px){.grid2{grid-template-columns:1fr 1fr}}
   .submit{width:100%;border:0;border-radius:16px;padding:17px;font-size:1.3rem;font-weight:900;color:#fff;min-height:64px;margin-top:20px}
   .submit:active{transform:scale(.98)}
-  .submit.pink{background:var(--pink)} .submit.teal{background:#009e83} .submit.orange{background:var(--orange)}
+  .submit.pink{background:var(--pink)} .submit.teal{background:#009e83} .submit.orange{background:var(--orange)} .submit.purple{background:var(--purple)}
+  .adjust-btn{margin-top:10px;border:3px solid var(--purple);background:#f0eaff;color:#4c1d95;border-radius:999px;
+    padding:9px 20px;font-weight:900;font-size:1.02rem;min-height:48px}
+  .adj-current{background:#f0eaff;border:3px solid #c4b5fd;border-radius:16px;padding:14px 16px;margin-top:12px;
+    font-size:1.15rem;font-weight:900;color:#4c1d95;line-height:1.5}
+  .adj-current b{font-size:2.2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .adj-diff{font-size:1.2rem;font-weight:900;color:#4c1d95;margin-top:12px;min-height:1.5em;line-height:1.55}
   .submit:disabled{opacity:.55}
   .per-session{font-size:1.15rem;font-weight:900;color:#046c4e;margin-top:10px;min-height:1.4em}
 
@@ -125,8 +131,8 @@
 
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0d1338;border-top:3px solid #2a3380;
     padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
-  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-  nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 2px;font-size:1.02rem;font-weight:900;min-height:58px;line-height:1.25}
+  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+  nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 1px;font-size:.98rem;font-weight:900;min-height:58px;line-height:1.25}
   nav.tabs button .ic{display:block;font-size:1.45rem;line-height:1.15}
   nav.tabs button.on{background:var(--yellow);color:#3a2e00}
 
@@ -291,6 +297,25 @@
         <div id="purchaseList"></div>
       </section>
 
+      <!-- 校正堂數 -->
+      <section data-tab="adjust" class="hidden">
+        <div class="panel">
+          <h3>校正堂數</h3>
+          <p class="hint">堂數跟店家對不起來時，選課程、輸入正確的剩餘堂數，系統會直接改好並留一筆校正紀錄，大家都看得到。</p>
+          <label class="f" for="adjCourse">課程</label>
+          <select class="inp" id="adjCourse"></select>
+          <div class="adj-current" id="adjCurrent">目前系統剩餘：—</div>
+          <label class="f" for="adjRemaining">正確剩餘堂數</label>
+          <input class="inp" id="adjRemaining" type="number" min="0" max="9999" placeholder="例如：42" inputmode="numeric">
+          <div class="adj-diff" id="adjDiff"></div>
+          <label class="f" for="adjNote">校正原因（建議填寫）</label>
+          <input class="inp" id="adjNote" type="text" placeholder="例如：與店家核對後校正">
+          <button class="submit purple" id="adjSubmit" type="button">確認校正堂數</button>
+        </div>
+        <h2 class="sec"><span class="bar"></span>校正紀錄</h2>
+        <div id="adjustList"></div>
+      </section>
+
       <!-- 紀錄 -->
       <section data-tab="records" class="hidden">
         <h2 class="sec" style="margin-top:4px"><span class="bar"></span>全部紀錄</h2>
@@ -298,6 +323,7 @@
           <button type="button" data-f="all" class="on">全部</button>
           <button type="button" data-f="deduct">扣堂</button>
           <button type="button" data-f="buy">購買</button>
+          <button type="button" data-f="adjust">校正</button>
         </div>
         <div id="recordList"></div>
         <div class="panel" style="margin-top:22px">
@@ -315,6 +341,7 @@
       <button type="button" data-go="booking"><span class="ic">📅</span>預約</button>
       <button type="button" data-go="deduct"><span class="ic">✂️</span>扣堂</button>
       <button type="button" data-go="buy"><span class="ic">🛒</span>購買</button>
+      <button type="button" data-go="adjust"><span class="ic">🔧</span>校正</button>
       <button type="button" data-go="records"><span class="ic">🧾</span>紀錄</button>
     </div>
   </nav>
@@ -646,7 +673,7 @@ function renderAll(animate){
   $("#statPending").textContent=state.bookings.filter(function(b){return b.status==="待確認"}).length;
   var ym=todayStr().slice(0,7);
   $("#statMonth").textContent=state.ledger.filter(function(l){
-    return !l.undone&&String(l.ledger_date||"").slice(0,7)===ym})
+    return !l.undone&&l.action!=="校正"&&String(l.ledger_date||"").slice(0,7)===ym})
     .reduce(function(s,l){return s+(+l.sessions||0)},0);
 
   $("#courseGrid").innerHTML=state.courses.map(function(c,i){
@@ -654,7 +681,8 @@ function renderAll(animate){
     return '<div class="course'+(low?" low":"")+'">'+
       '<div class="dot" style="background:'+COLORS[i%COLORS.length]+'"></div>'+
       '<div class="info"><div class="name">'+esc(c.name)+(low?'<span class="low-tag">快用完了</span>':"")+'</div>'+
-      '<div class="meta">共 '+(+c.total||0)+' 堂・已用 '+(+c.used||0)+' 堂</div></div>'+
+      '<div class="meta">共 '+(+c.total||0)+' 堂・已用 '+(+c.used||0)+' 堂</div>'+
+      '<button type="button" class="adjust-btn" data-adjust-course="'+c.id+'">🔧 校正堂數</button></div>'+
       '<div class="remain"><b>'+(+c.remaining||0)+'</b><span>剩餘堂數</span></div></div>';
   }).join("")||'<div class="empty">還沒有課程資料</div>';
 
@@ -668,9 +696,15 @@ function renderAll(animate){
     state.bookings.slice().reverse().map(bookingHTML).join("")
     :'<div class="empty">還沒有預約紀錄</div>';
 
-  $("#recentLedger").innerHTML=state.ledger.length?
-    state.ledger.slice(0,20).map(ledgerHTML).join("")
+  var deducts=state.ledger.filter(function(l){return l.action!=="校正"});
+  $("#recentLedger").innerHTML=deducts.length?
+    deducts.slice(0,20).map(ledgerHTML).join("")
     :'<div class="empty">還沒有扣堂紀錄</div>';
+
+  var adjusts=state.ledger.filter(function(l){return l.action==="校正"});
+  $("#adjustList").innerHTML=adjusts.length?
+    adjusts.slice(0,30).map(ledgerHTML).join("")
+    :'<div class="empty">還沒有校正紀錄</div>';
 
   $("#purchaseList").innerHTML=state.purchases.length?
     state.purchases.map(purchaseHTML).join("")
@@ -713,6 +747,15 @@ function bookingHTML(b){
   return h+"</div>";
 }
 function ledgerHTML(l){
+  if(l.action==="校正"){
+    var d=+l.sessions||0;
+    return '<div class="item"><div class="row1"><div class="title">'+esc(l.course_name)+
+      ' <span class="badge" style="background:var(--purple)">校正</span></div>'+
+      '<div class="rec-amt '+(d>=0?"plus":"minus")+'">'+(d>=0?"＋":"−")+Math.abs(d)+" 堂</div></div>"+
+      '<div class="detail">'+esc(fmtDate(l.ledger_date))+
+      (l.created_by?"・由 <b>"+esc(l.created_by)+"</b> 校正":"")+
+      (l.note?"<br>"+esc(l.note):"")+"</div></div>";
+  }
   return '<div class="item"><div class="row1"><div class="title">'+esc(l.course_name)+
     (l.undone?' <span class="badge cancel">已復原</span>':"")+'</div>'+
     '<div class="rec-amt minus">−'+l.sessions+" 堂</div></div>"+
@@ -729,7 +772,7 @@ function purchaseHTML(p){
 }
 function renderRecords(){
   var items=[];
-  state.ledger.forEach(function(l){items.push({kind:"deduct",date:l.created_at,html:ledgerHTML(l)})});
+  state.ledger.forEach(function(l){items.push({kind:l.action==="校正"?"adjust":"deduct",date:l.created_at,html:ledgerHTML(l)})});
   state.purchases.forEach(function(p){items.push({kind:"buy",date:p.created_at,html:purchaseHTML(p)})});
   items.sort(function(a,b){return String(b.date)<String(a.date)?-1:1});
   if(state.recFilter!=="all")items=items.filter(function(i){return i.kind===state.recFilter});
@@ -745,9 +788,10 @@ $("#recFilter").addEventListener("click",function(ev){
 function fillCourseSelects(){
   var opts=state.courses.map(function(c){
     return '<option value="'+c.id+'">'+esc(c.name)+"（剩 "+(+c.remaining||0)+" 堂）</option>"}).join("");
-  ["bkCourse","ddCourse"].forEach(function(id){
+  ["bkCourse","ddCourse","adjCourse"].forEach(function(id){
     var el=document.getElementById(id),v=el.value;el.innerHTML=opts;if(v)el.value=v;
   });
+  updateAdjustPreview();
   var buy=$("#buyCourse"),bv=buy.value;
   buy.innerHTML=opts+'<option value="__new__">＋ 新增課程</option>';
   if(bv)buy.value=bv;
@@ -870,6 +914,15 @@ $("#bkSubmit").onclick=function(){
 };
 
 document.addEventListener("click",function(ev){
+  var adjBtn=ev.target.closest("[data-adjust-course]");
+  if(adjBtn){
+    $("#adjCourse").value=adjBtn.dataset.adjustCourse;
+    $("#adjRemaining").value="";
+    updateAdjustPreview();
+    goTab("adjust");
+    setTimeout(function(){$("#adjRemaining").focus()},350);
+    return;
+  }
   var undoBtn=ev.target.closest("[data-undo]");
   if(undoBtn){undoLedger(+undoBtn.dataset.undo);return}
   var b=ev.target.closest("[data-act]");if(!b)return;
@@ -992,13 +1045,84 @@ $("#buySubmit").onclick=function(){
   .then(function(){btn.disabled=false;btn.textContent="登記購買並加堂"});
 };
 
+/* ================= 校正堂數 ================= */
+function updateAdjustPreview(){
+  var course=courseById($("#adjCourse").value);
+  var cur=$("#adjCurrent"),diff=$("#adjDiff");
+  if(!course){cur.textContent="目前系統剩餘：—";diff.textContent="";return}
+  cur.innerHTML="目前系統剩餘：<b>"+(+course.remaining||0)+"</b> 堂（共 "+(+course.total||0)+" 堂・已用 "+(+course.used||0)+" 堂）";
+  var raw=$("#adjRemaining").value;
+  if(raw===""){diff.textContent="";return}
+  var target=parseInt(raw,10);
+  if(!(target>=0)){diff.textContent="請輸入 0 或更大的整數堂數";return}
+  var delta=target-(+course.remaining||0);
+  diff.textContent=delta===0
+    ?"跟目前一樣（"+target+" 堂），不用校正"
+    :"將從 "+(+course.remaining||0)+" 堂改為 "+target+" 堂（"+(delta>0?"增加 ":"減少 ")+Math.abs(delta)+" 堂）";
+}
+$("#adjCourse").addEventListener("change",updateAdjustPreview);
+$("#adjRemaining").addEventListener("input",updateAdjustPreview);
+$("#adjSubmit").onclick=function(){
+  var course=courseById($("#adjCourse").value);
+  if(!course){toast("請先選課程");return}
+  var raw=$("#adjRemaining").value.trim();
+  var target=parseInt(raw,10);
+  if(raw===""||!(target>=0)||String(target)!==raw.replace(/^0+(?=\d)/,"")){
+    toast("請輸入正確剩餘堂數（0 或更大的整數）");$("#adjRemaining").focus();return;
+  }
+  var reason=$("#adjNote").value.trim();
+  var btn=this;btn.disabled=true;btn.textContent="確認最新堂數中…";
+  /* 先抓雲端最新值，避免拿舊數字校正 */
+  rest("courses","select=*&id=eq."+course.id).then(function(rows){
+    var fresh=rows&&rows[0];
+    if(!fresh)throw new Error("找不到這門課程，請重新整理");
+    var oldRemain=+fresh.remaining||0,oldTotal=+fresh.total||0,oldUsed=+fresh.used||0;
+    var delta=target-oldRemain;
+    if(delta===0){toast("「"+fresh.name+"」目前就是 "+target+" 堂，不用校正");loadAll();return null}
+    return confirmModal("確認校正堂數？",
+      fresh.name+"：從 "+oldRemain+" 堂改為 "+target+" 堂（"+(delta>0?"增加 ":"減少 ")+Math.abs(delta)+" 堂）。"+
+      (reason?"原因："+reason+"。":"")+"校正後會留一筆紀錄，大家都看得到。",
+      "確認校正").then(function(yes){
+      if(!yes)return null;
+      btn.textContent="校正中…";
+      var newUsed=oldUsed-delta,newTotal=oldTotal;
+      if(newUsed<0){newTotal+=(-newUsed);newUsed=0}
+      var note="校正："+oldRemain+" 堂 → "+target+" 堂（"+(delta>0?"＋":"−")+Math.abs(delta)+" 堂）"+
+        (reason?"・"+reason:"");
+      /* 帶舊剩餘值條件更新，期間有人改過就停下來，不覆蓋別人的異動 */
+      return api("/rest/v1/courses?id=eq."+fresh.id+"&remaining=eq."+oldRemain,
+        {method:"PATCH",headers:{"Prefer":"return=representation"},
+         body:{remaining:target,total:newTotal,used:newUsed,updated_at:new Date().toISOString()}})
+      .then(function(updated){
+        if(!updated||!updated.length)
+          throw new Error("堂數剛被其他人改過了，請重新整理後再校正一次");
+        return insertRow("ledger",{course_id:fresh.id,course_name:fresh.name,
+          who_type:"校正",who_name:"",sessions:delta,action:"校正",
+          ledger_date:todayStr(),note:note,booking_id:null,
+          created_by:session.user.email||""})
+        .catch(function(e){
+          /* 紀錄寫入失敗就把堂數改回去，避免改了沒留紀錄 */
+          return patchRow("courses",fresh.id,{remaining:oldRemain,total:oldTotal,used:oldUsed,
+            updated_at:new Date().toISOString()}).catch(function(){}).then(function(){throw e});
+        });
+      }).then(function(){
+        toast("校正完成：「"+fresh.name+"」剩 "+target+" 堂，紀錄已保存");
+        $("#adjRemaining").value="";$("#adjNote").value="";
+        loadAll();
+      });
+    });
+  }).catch(function(e){toast("校正失敗："+e.message)})
+  .then(function(){btn.disabled=false;btn.textContent="確認校正堂數"});
+};
+
 /* ================= 分頁切換 ================= */
+function goTab(name){
+  $$("nav.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.go===name)});
+  $$("[data-tab]").forEach(function(s){s.classList.toggle("hidden",s.dataset.tab!==name)});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 $$("nav.tabs button").forEach(function(b){
-  b.onclick=function(){
-    $$("nav.tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
-    $$("[data-tab]").forEach(function(s){s.classList.toggle("hidden",s.dataset.tab!==b.dataset.go)});
-    window.scrollTo({top:0,behavior:"smooth"});
-  };
+  b.onclick=function(){goTab(b.dataset.go)};
 });
 
 /* ================= 初始化 ================= */
