@@ -196,6 +196,35 @@
   .period-seg button.on-afternoon{background:var(--blue);border-color:#173ea8;color:#fff}
   .period-seg button.on-full{background:var(--pink);border-color:#c4005c;color:#fff}
   .sel-remove{border:0;background:#ffe3ec;color:#a3003a;border-radius:11px;padding:10px 13px;font-size:1rem;font-weight:900;min-height:50px}
+  /* ---------- 課程時間 / 多課程預約 ---------- */
+  .dur-tag{display:inline-block;background:var(--yellow);color:#3a2e00;border-radius:8px;padding:2px 10px;
+    font-size:.95rem;font-weight:900;margin-left:6px;vertical-align:2px;white-space:nowrap}
+  .dur-tag.unset{background:#ffe3ec;color:#a3003a}
+  .course-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .dur-btn{margin-top:10px;border:3px solid var(--orange);background:#fff4e5;color:#8a4a00;border-radius:999px;
+    padding:9px 20px;font-weight:900;font-size:1.02rem;min-height:48px}
+  .bk-item{background:#f2f4ff;border:3px solid #c9ceff;border-radius:16px;padding:12px;margin-top:10px}
+  .bk-item-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .bk-item-row .qty-label{font-size:1.08rem;font-weight:900}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:52px;height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;
+    font-size:1.6rem;font-weight:900;line-height:1}
+  .stepper input{width:76px;text-align:center;padding:10px 4px;border:3px solid #c9ceff;border-radius:14px;
+    font-size:1.35rem;font-weight:900;color:var(--ink);min-height:52px}
+  .bk-item-sub{font-size:1.05rem;font-weight:900;color:#046c4e}
+  .bk-item-sub.unset{color:#a3003a}
+  .bk-remove{margin-left:auto;border:0;background:#ffe3ec;color:#a3003a;border-radius:11px;
+    padding:10px 14px;font-size:1rem;font-weight:900;min-height:50px}
+  .add-item-btn{width:100%;margin-top:12px;border:3px dashed var(--teal);background:#e6fff8;color:#046c4e;
+    border-radius:16px;padding:15px;font-size:1.2rem;font-weight:900;min-height:60px}
+  .bk-summary{margin-top:14px;background:#fff7cc;border:3px solid var(--yellow);border-radius:16px;
+    padding:14px 16px;font-size:1.18rem;font-weight:900;line-height:1.65;color:#5c4a00}
+  .bk-summary .warn{color:#a3003a}
+  .bk-summary:empty{display:none}
+  .dur-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .dur-chips button{border:3px solid #c9ceff;background:#fff;color:var(--ink);border-radius:999px;
+    padding:12px 20px;font-weight:900;font-size:1.15rem;min-height:56px}
+  .dur-chips button.on{background:var(--orange);border-color:#c75e00;color:#fff}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -262,7 +291,7 @@
       <section data-tab="booking" class="hidden">
         <div class="panel">
           <h3>新增預約</h3>
-          <p class="hint">建好後按「複製訊息＋開 LINE」，貼到詩嫚特 LINE 送出就好。</p>
+          <p class="hint">一次可預約多門不同課程，同一門也可以選 2 堂以上（例如筋膜刀 2 堂＋點音波 1 堂），總時間會自動算好。建好後按「複製訊息＋開 LINE」，貼到詩嫚特 LINE 送出就好。</p>
           <label class="f">誰要去做？</label>
           <div class="who-row" data-who="booking">
             <button type="button" data-type="春弘" class="on">春弘</button>
@@ -274,19 +303,19 @@
             <input class="inp" type="text" placeholder="例如：小明" autocomplete="off">
             <div class="chips"></div>
           </div>
-          <label class="f" for="bkCourse">課程</label>
-          <select class="inp" id="bkCourse"></select>
+          <label class="f">課程（可加多門，每門可選多堂）</label>
+          <div id="bkItems"></div>
+          <button class="add-item-btn" id="bkAddItem" type="button">＋ 再加一門課程</button>
+          <div class="bk-summary" id="bkSummary"></div>
           <div class="grid2">
             <div><label class="f" for="bkDate">日期</label><input class="inp" id="bkDate" type="date"></div>
-            <div><label class="f" for="bkTime">時間</label><input class="inp" id="bkTime" type="time" value="14:00"></div>
+            <div><label class="f" for="bkTime">開始時間</label><input class="inp" id="bkTime" type="time" value="14:00"></div>
           </div>
-          <label class="f" for="bkTeacher">指定老師（依課程＋日期＋時間自動篩選）</label>
+          <label class="f" for="bkTeacher">指定老師（要會上面全部課程，依日期＋時間自動篩選）</label>
           <select class="inp" id="bkTeacher"></select>
-          <div class="teacher-hint" id="bkTeacherHint">選好課程、日期和時間後，這裡只會出現會該療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。</div>
-          <div class="grid2">
-            <div><label class="f" for="bkSessions">扣幾堂</label><input class="inp" id="bkSessions" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
-            <div><label class="f" for="bkNote">備註（可空）</label><input class="inp" id="bkNote" type="text" placeholder="其他需求"></div>
-          </div>
+          <div class="teacher-hint" id="bkTeacherHint">選好課程、日期和時間後，這裡只會出現會上面全部療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。</div>
+          <label class="f" for="bkNote">備註（可空）</label>
+          <input class="inp" id="bkNote" type="text" placeholder="其他需求">
           <button class="submit pink" id="bkSubmit" type="button">建立預約</button>
         </div>
         <h2 class="sec"><span class="bar"></span>全部預約</h2>
@@ -315,6 +344,7 @@
             <div><label class="f" for="ddSessions">扣幾堂</label><input class="inp" id="ddSessions" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
             <div><label class="f" for="ddDate">日期</label><input class="inp" id="ddDate" type="date"></div>
           </div>
+          <div class="per-session" id="ddDuration"></div>
           <label class="f" for="ddNote">備註（可空）</label>
           <input class="inp" id="ddNote" type="text" placeholder="例如：做完很舒服">
           <button class="submit teal" id="ddSubmit" type="button">確認扣堂</button>
@@ -333,6 +363,8 @@
           <div id="buyNewWrap" class="hidden">
             <label class="f" for="buyNewName">新課程名稱</label>
             <input class="inp" id="buyNewName" type="text" placeholder="例如：全身按摩60分">
+            <label class="f" for="buyNewDuration">每堂幾分鐘（例如 15、30、60）</label>
+            <input class="inp" id="buyNewDuration" type="number" min="1" max="480" placeholder="例如：30" inputmode="numeric">
           </div>
           <div class="grid2">
             <div><label class="f" for="buySessions">買幾堂</label><input class="inp" id="buySessions" type="number" min="1" max="999" placeholder="例如：50" inputmode="numeric"></div>
@@ -416,6 +448,7 @@
           <h3>管理員工具</h3>
           <p class="hint">老師資料表還沒建好、或休假表還沒升級 period 欄位（分早上／下午／全天）時，複製升級 SQL 到 Supabase 的 SQL Editor 按 Run（不影響既有堂數，可重複執行）。</p>
           <button class="submit orange" id="copyTeacherSqlBtn" type="button" style="margin-top:6px">複製老師表升級 SQL</button>
+          <button class="submit purple" id="copyCourseSqlBtn" type="button" style="margin-top:12px">複製課程時間／多課程預約升級 SQL</button>
         </div>
       </section>
 
@@ -434,6 +467,7 @@
           <p class="hint">資料表還沒建好時，複製 SQL 到 Supabase 的 SQL Editor 按 Run。</p>
           <button class="submit orange" id="copySqlBtn" type="button" style="margin-top:6px">複製 SQL 建置檔</button>
           <button class="submit purple" id="copyTeacherSqlBtn2" type="button" style="margin-top:12px">複製老師表升級 SQL</button>
+          <button class="submit teal" id="copyCourseSqlBtn2" type="button" style="margin-top:12px">複製課程時間／多課程預約升級 SQL</button>
         </div>
       </section>
     </div>
@@ -579,6 +613,26 @@ var TEACHER_SQL = [
 "grant usage, select on all sequences in schema public to authenticated;"
 ].join("\n");
 
+/* ================= 課程時間／多課程預約升級 SQL ================= */
+var COURSE_SQL = [
+"-- 舒壓課程：每堂時間 + 一次預約多門課程升級",
+"-- 用法：Supabase 左邊選單 SQL Editor → New query → 貼上整段 → Run",
+"-- 只新增欄位，不影響既有堂數與紀錄，可重複執行。",
+"-- courses.duration_minutes = 每堂幾分鐘（15、30、60…，在總覽頁每門課程按「設定時間」調整）",
+"-- bookings.items = 這筆預約的課程明細（可多門、每門多堂），bookings.total_minutes = 總分鐘數",
+"",
+"alter table public.courses add column if not exists duration_minutes int",
+"  check (duration_minutes is null or (duration_minutes > 0 and duration_minutes <= 480));",
+"alter table public.bookings add column if not exists items jsonb;",
+"alter table public.bookings add column if not exists total_minutes int;",
+"",
+"-- 名稱已寫明時間的課程先自動帶入，其餘請在頁面上按「設定時間」逐門設定",
+"update public.courses set duration_minutes = 60",
+"  where name in ('全身+檀金60分+眼額','全身手技60') and duration_minutes is null;",
+"update public.courses set duration_minutes = 50",
+"  where name = '全身+檀金50分+眼額' and duration_minutes is null;"
+].join("\n");
+
 /* ================= SQL 建置檔 ================= */
 var SETUP_SQL = [
 "-- 舒壓課程家人共用版：Supabase 建置檔",
@@ -591,6 +645,7 @@ var SETUP_SQL = [
 "  total int not null default 0,",
 "  used int not null default 0,",
 "  sort_order int not null default 0,",
+"  duration_minutes int check (duration_minutes is null or (duration_minutes > 0 and duration_minutes <= 480)),",
 "  note text default '',",
 "  created_at timestamptz not null default now(),",
 "  updated_at timestamptz not null default now()",
@@ -605,6 +660,8 @@ var SETUP_SQL = [
 "  booking_date date not null,",
 "  booking_time text default '',",
 "  sessions int not null default 1,",
+"  items jsonb,",
+"  total_minutes int,",
 "  status text not null default '待確認',",
 "  note text default '',",
 "  created_by text default '',",
@@ -686,20 +743,20 @@ var SETUP_SQL = [
 "grant execute on function public.deduct_course(bigint,int) to authenticated;",
 "grant execute on function public.add_course(bigint,int,boolean) to authenticated;",
 "",
-"-- 初始課程與堂數（2026/12/21 統計，共 516 堂）",
-"insert into public.courses (name, remaining, total, used, sort_order) values",
-"  ('點音波', 49, 49, 0, 1),",
-"  ('臉+女神機', 45, 50, 5, 2),",
-"  ('顱釋重負', 18, 18, 0, 3),",
-"  ('筋膜刀', 57, 72, 15, 4),",
-"  ('全身+檀金60分+眼額', 72, 72, 0, 5),",
-"  ('全身手技60', 6, 6, 0, 6),",
-"  ('全身加石墨烯', 29, 29, 0, 7),",
-"  ('員工綜合卡（做臉或身體）', 100, 100, 0, 8),",
-"  ('80堂綜合卡（開背穴或石墨烯局部）', 80, 80, 0, 9),",
-"  ('全身+檀金50分+眼額', 60, 60, 0, 10)",
+"-- 初始課程與堂數（2026/12/21 統計，共 516 堂；duration_minutes=每堂分鐘，名稱有寫的先帶入，其餘在頁面設定）",
+"insert into public.courses (name, remaining, total, used, sort_order, duration_minutes) values",
+"  ('點音波', 49, 49, 0, 1, null),",
+"  ('臉+女神機', 45, 50, 5, 2, null),",
+"  ('顱釋重負', 18, 18, 0, 3, null),",
+"  ('筋膜刀', 57, 72, 15, 4, null),",
+"  ('全身+檀金60分+眼額', 72, 72, 0, 5, 60),",
+"  ('全身手技60', 6, 6, 0, 6, 60),",
+"  ('全身加石墨烯', 29, 29, 0, 7, null),",
+"  ('員工綜合卡（做臉或身體）', 100, 100, 0, 8, null),",
+"  ('80堂綜合卡（開背穴或石墨烯局部）', 80, 80, 0, 9, null),",
+"  ('全身+檀金50分+眼額', 60, 60, 0, 10, 50)",
 "on conflict (name) do nothing;"
-].join("\n") + "\n\n" + TEACHER_SQL;
+].join("\n") + "\n\n" + TEACHER_SQL + "\n\n" + COURSE_SQL;
 
 function setupHTML(){
   return "<h2>⚠ 資料表還沒建好（管理員看這裡）</h2>"+
@@ -743,6 +800,10 @@ function copyTeacherSql(){copyText(TEACHER_SQL).then(function(ok){
   toast(ok?"老師表 SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})}
 $("#copyTeacherSqlBtn").onclick=copyTeacherSql;
 $("#copyTeacherSqlBtn2").onclick=copyTeacherSql;
+function copyCourseSql(){copyText(COURSE_SQL).then(function(ok){
+  toast(ok?"課程時間 SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})}
+$("#copyCourseSqlBtn").onclick=copyCourseSql;
+$("#copyCourseSqlBtn2").onclick=copyCourseSql;
 function renderTeacherSetup(){
   var box=$("#teacherSetupBox");
   if(state.teacherTablesMissing){
@@ -889,6 +950,82 @@ $("#refreshBtn").onclick=function(){loadAll();toast("重新整理中…")};
 
 /* ================= 渲染 ================= */
 function courseById(id){for(var i=0;i<state.courses.length;i++)if(String(state.courses[i].id)===String(id))return state.courses[i];return null}
+
+/* ================= 課程時間（每堂幾分鐘） ================= */
+/* duration_minutes 欄位未升級前，設定時間會暫存在 courses.note 的 [每堂X分鐘] 標記，升級後以欄位為準 */
+function courseDuration(c){
+  if(!c)return null;
+  var d=parseInt(c.duration_minutes,10);
+  if(d>0)return d;
+  var m=/\[每堂(\d+)分鐘\]/.exec(c.note||"");
+  return m?parseInt(m[1],10):null;
+}
+function durationLabel(c){var d=courseDuration(c);return d?"每堂 "+d+" 分鐘":"時間未設定"}
+function fmtMinutes(m){
+  if(!(m>0))return "0 分鐘";
+  var h=Math.floor(m/60),r=m%60;
+  if(h&&r)return h+" 小時 "+r+" 分鐘（共 "+m+" 分鐘）";
+  if(h)return h+" 小時（共 "+m+" 分鐘）";
+  return m+" 分鐘";
+}
+function addMinutesToTime(time,mins){
+  if(!time||!(mins>0))return "";
+  var p=String(time).slice(0,5).split(":");
+  var total=(parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0)+mins;
+  var hh=Math.floor(total/60)%24,mm=total%60;
+  return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+(total>=1440?"（隔天）":"");
+}
+
+/* ================= 預約明細（一筆可多門課程、每門多堂） ================= */
+/* items 欄位未升級前，明細暫存 note 的 [[booking-items:...]] 標記，顯示時自動隱藏 */
+var ITEMS_MARKER=/\s*\[\[booking-items:(\[.*\])\]\]\s*$/;
+function cleanBookingNote(note){return String(note||"").replace(ITEMS_MARKER,"").trim()}
+function bookingItems(b){
+  var raw=null;
+  if(b&&Array.isArray(b.items)&&b.items.length)raw=b.items;
+  else if(b&&b.note){
+    var m=ITEMS_MARKER.exec(b.note);
+    if(m){try{raw=JSON.parse(m[1])}catch(e){raw=null}}
+  }
+  if(raw&&raw.length){
+    return raw.map(function(it){
+      var c=courseById(it.course_id);
+      var dur=parseInt(it.duration_minutes,10);
+      return {course_id:it.course_id,
+        course_name:it.course_name||(c?c.name:"課程"),
+        sessions:Math.max(1,parseInt(it.sessions,10)||1),
+        duration_minutes:dur>0?dur:courseDuration(c)};
+    });
+  }
+  var c0=b?courseById(b.course_id):null;
+  return [{course_id:b?b.course_id:null,course_name:b?b.course_name:"",
+    sessions:Math.max(1,parseInt(b&&b.sessions,10)||1),duration_minutes:courseDuration(c0)}];
+}
+function itemsTotals(items){
+  var sessions=0,minutes=0,unknown=0;
+  items.forEach(function(it){
+    sessions+=it.sessions;
+    if(it.duration_minutes>0)minutes+=it.duration_minutes*it.sessions;
+    else unknown+=it.sessions;
+  });
+  return {sessions:sessions,minutes:minutes,unknown:unknown};
+}
+function aggregateItems(items){
+  var map={},order=[];
+  items.forEach(function(it){
+    var k=String(it.course_id);
+    if(!map[k]){map[k]={course_id:it.course_id,course_name:it.course_name,sessions:0,
+      duration_minutes:it.duration_minutes};order.push(map[k])}
+    map[k].sessions+=it.sessions;
+  });
+  return order;
+}
+function itemLineText(it){
+  return it.course_name+" × "+it.sessions+" 堂"+
+    (it.duration_minutes>0
+      ?"（每堂 "+it.duration_minutes+" 分鐘，小計 "+fmtMinutes(it.duration_minutes*it.sessions)+"）"
+      :"（每堂時間未設定）");
+}
 function animateNum(el,to){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to;return}
   var start=performance.now(),dur=800;
@@ -908,11 +1045,17 @@ function renderAll(animate){
 
   $("#courseGrid").innerHTML=state.courses.map(function(c,i){
     var low=(+c.remaining)<=5;
+    var dur=courseDuration(c);
     return '<div class="course'+(low?" low":"")+'">'+
       '<div class="dot" style="background:'+COLORS[i%COLORS.length]+'"></div>'+
-      '<div class="info"><div class="name">'+esc(c.name)+(low?'<span class="low-tag">快用完了</span>':"")+'</div>'+
+      '<div class="info"><div class="name">'+esc(c.name)+
+      '<span class="dur-tag'+(dur?"":" unset")+'">⏱ '+(dur?"每堂 "+dur+" 分鐘":"時間未設定")+"</span>"+
+      (low?'<span class="low-tag">快用完了</span>':"")+'</div>'+
       '<div class="meta">共 '+(+c.total||0)+' 堂・已用 '+(+c.used||0)+' 堂</div>'+
-      '<button type="button" class="adjust-btn" data-adjust-course="'+c.id+'">🔧 校正堂數</button></div>'+
+      '<div class="course-btns">'+
+      '<button type="button" class="dur-btn" data-duration-course="'+c.id+'">⏱ 設定時間</button>'+
+      '<button type="button" class="adjust-btn" data-adjust-course="'+c.id+'">🔧 校正堂數</button>'+
+      "</div></div>"+
       '<div class="remain"><b>'+(+c.remaining||0)+'</b><span>剩餘堂數</span></div></div>';
   }).join("")||'<div class="empty">還沒有課程資料</div>';
 
@@ -942,6 +1085,7 @@ function renderAll(animate){
 
   renderRecords();
   fillCourseSelects();
+  updateDeductDuration();
   renderChips();
   renderTeachers();
   updateBookingTeachers();
@@ -951,21 +1095,37 @@ function statusBadge(s){
   return '<span class="badge '+cls+'">'+esc(s)+"</span>";
 }
 function bookingMsg(b){
+  var items=aggregateItems(bookingItems(b));
+  var t=itemsTotals(items);
+  var note=cleanBookingNote(b.note);
+  var end=b.booking_time&&t.minutes>0?addMinutesToTime(b.booking_time,t.minutes):"";
   return "您好，我想預約詩嫚特新莊店課程：\n"+
     "預約人："+whoLabel(b.who_type,b.who_name)+"\n"+
-    "課程："+b.course_name+"（"+b.sessions+"堂）\n"+
+    "課程：\n"+items.map(function(it){return "・"+itemLineText(it)}).join("\n")+"\n"+
+    "合計："+t.sessions+" 堂"+(t.minutes>0?"，總時間約 "+fmtMinutes(t.minutes):"")+
+    (t.unknown?"（其中 "+t.unknown+" 堂每堂時間未設定，未含在總時間）":"")+"\n"+
     (b.teacher_name?"指定老師："+b.teacher_name+"\n":"")+
     "時間："+fmtDate(b.booking_date)+(b.booking_time?" "+String(b.booking_time).slice(0,5):"")+
-    (b.note?"\n備註："+b.note:"")+
+    (end?" 開始，預計 "+end+" 結束":"")+
+    (note?"\n備註："+note:"")+
     "\n麻煩協助確認，謝謝！";
 }
 function bookingHTML(b){
   var active=(b.status==="待確認"||b.status==="已確認");
-  var h='<div class="item"><div class="row1"><div class="title">'+esc(b.course_name)+'</div>'+statusBadge(b.status)+"</div>"+
+  var items=aggregateItems(bookingItems(b));
+  var t=itemsTotals(items);
+  var note=cleanBookingNote(b.note);
+  var end=b.booking_time&&t.minutes>0?addMinutesToTime(b.booking_time,t.minutes):"";
+  var h='<div class="item"><div class="row1"><div class="title">'+
+    esc(items.map(function(it){return it.course_name}).join(" ＋ "))+'</div>'+statusBadge(b.status)+"</div>"+
     '<div class="detail"><b>'+esc(whoLabel(b.who_type,b.who_name))+"</b>・"+esc(fmtDate(b.booking_date))+
-    (b.booking_time?" "+esc(String(b.booking_time).slice(0,5)):"")+"・"+b.sessions+" 堂"+
+    (b.booking_time?" "+esc(String(b.booking_time).slice(0,5))+" 開始":"")+
+    (end?"・預計 <b>"+esc(end)+"</b> 結束":"")+"<br>"+
+    items.map(function(it){return "・<b>"+esc(itemLineText(it))+"</b>"}).join("<br>")+"<br>"+
+    "合計 <b>"+t.sessions+" 堂</b>"+(t.minutes>0?"・總時間約 <b>"+esc(fmtMinutes(t.minutes))+"</b>":"")+
+    (t.unknown?"<br>（其中 "+t.unknown+" 堂每堂時間未設定，總時間未含）":"")+
     (b.teacher_name?"<br>指定老師：<b>"+esc(b.teacher_name)+"</b>":"")+
-    (b.note?"<br>備註："+esc(b.note):"")+"</div>";
+    (note?"<br>備註："+esc(note):"")+"</div>";
   if(active){
     h+='<div class="preview hidden" id="prev-'+b.id+'">'+esc(bookingMsg(b))+"</div>"+
     '<div class="actions">'+
@@ -1019,12 +1179,17 @@ $("#recFilter").addEventListener("click",function(ev){
   state.recFilter=b.dataset.f;renderRecords();
 });
 
+function courseOptionText(c){
+  var dur=courseDuration(c);
+  return c.name+"（剩 "+(+c.remaining||0)+" 堂・"+(dur?"每堂 "+dur+" 分鐘":"時間未設定")+"）";
+}
 function fillCourseSelects(){
   var opts=state.courses.map(function(c){
-    return '<option value="'+c.id+'">'+esc(c.name)+"（剩 "+(+c.remaining||0)+" 堂）</option>"}).join("");
-  ["bkCourse","ddCourse","adjCourse"].forEach(function(id){
+    return '<option value="'+c.id+'">'+esc(courseOptionText(c))+"</option>"}).join("");
+  ["ddCourse","adjCourse"].forEach(function(id){
     var el=document.getElementById(id),v=el.value;el.innerHTML=opts;if(v)el.value=v;
   });
+  renderBookingItems();
   updateAdjustPreview();
   var buy=$("#buyCourse"),bv=buy.value;
   buy.innerHTML=opts+'<option value="__new__">＋ 新增課程</option>';
@@ -1093,6 +1258,51 @@ function confirmModal(title,body,okText){
   });
 }
 
+/* ================= 設定每堂時間 ================= */
+function durationModal(course){
+  return new Promise(function(resolve){
+    var current=courseDuration(course);
+    var root=$("#modalRoot");
+    var presets=[15,20,30,40,45,50,60,75,90,120];
+    root.innerHTML='<div class="modal-bg"><div class="modal">'+
+      "<h3>「"+esc(course.name)+"」每堂幾分鐘？</h3>"+
+      "<p>目前：<b>"+(current?"每堂 "+current+" 分鐘":"時間未設定")+"</b>。點下面常用時間，或自己輸入分鐘數。設定後預約會自動算總時間。</p>"+
+      '<div class="dur-chips">'+presets.map(function(m){
+        return '<button type="button" data-dur-preset="'+m+'" class="'+(m===current?"on":"")+'">'+m+" 分鐘</button>"}).join("")+"</div>"+
+      '<label class="f" for="durCustom">自己輸入（分鐘）</label>'+
+      '<input class="inp" id="durCustom" type="number" min="1" max="480" inputmode="numeric" placeholder="例如：30" value="'+(current||"")+'">'+
+      '<div class="row"><button type="button" class="m-cancel">先不要</button>'+
+      '<button type="button" class="m-ok">儲存時間</button></div>'+
+      '<button type="button" data-dur-clear style="width:100%;margin-top:10px;border:0;border-radius:15px;padding:14px;font-size:1.1rem;font-weight:900;min-height:56px;background:#e8eaff;color:var(--ink)">清除（改回時間未設定）</button>'+
+      "</div></div>";
+    function done(v){root.innerHTML="";resolve(v)}
+    root.querySelectorAll("[data-dur-preset]").forEach(function(b){
+      b.onclick=function(){
+        root.querySelectorAll("[data-dur-preset]").forEach(function(x){x.classList.toggle("on",x===b)});
+        root.querySelector("#durCustom").value=b.dataset.durPreset;
+      };
+    });
+    root.querySelector(".m-cancel").onclick=function(){done(undefined)};
+    root.querySelector("[data-dur-clear]").onclick=function(){done(null)};
+    root.querySelector(".m-ok").onclick=function(){
+      var v=parseInt(root.querySelector("#durCustom").value,10);
+      if(!(v>0&&v<=480)){toast("請輸入 1～480 的分鐘數");return}
+      done(v);
+    };
+    root.querySelector(".modal-bg").addEventListener("click",function(e){if(e.target===this)done(undefined)});
+  });
+}
+function saveCourseDuration(course,minutes){
+  /* 先寫 duration_minutes 欄位；欄位未升級時暫存 note 標記，功能照常 */
+  return patchRow("courses",course.id,{duration_minutes:minutes,updated_at:new Date().toISOString()})
+  .catch(function(e){
+    if(!/duration_minutes/i.test(e.message||""))throw e;
+    var note=String(course.note||"").replace(/\s*\[每堂\d+分鐘\]/g,"").trim();
+    if(minutes)note=(note?note+" ":"")+"[每堂"+minutes+"分鐘]";
+    return patchRow("courses",course.id,{note:note,updated_at:new Date().toISOString()});
+  });
+}
+
 /* ================= 扣堂核心 ================= */
 function deductCourse(course,sessions){
   return rpc("deduct_course",{p_course_id:course.id,p_sessions:sessions}).then(function(rows){
@@ -1127,6 +1337,105 @@ function doDeduct(course,whoType,name,sessions,date,note,bookingId){
     });
   });
 }
+
+/* ================= 預約表單：多門課程、每門多堂 ================= */
+var bkItems=[{courseId:null,sessions:1}];
+function currentBkItems(){
+  return bkItems.map(function(row){
+    var c=courseById(row.courseId)||state.courses[0]||null;
+    if(!c)return null;
+    return {course_id:c.id,course_name:c.name,
+      sessions:Math.max(1,parseInt(row.sessions,10)||1),
+      duration_minutes:courseDuration(c)};
+  }).filter(function(x){return !!x});
+}
+function renderBookingItems(){
+  var box=$("#bkItems");if(!box)return;
+  if(!state.courses.length){
+    box.innerHTML='<div class="empty" style="background:#f2f4ff;border-color:#c9ceff;color:var(--muted)">還沒有課程資料</div>';
+    renderBookingSummary();return;
+  }
+  bkItems.forEach(function(row){
+    if(!courseById(row.courseId))row.courseId=state.courses[0].id;
+  });
+  box.innerHTML=bkItems.map(function(row,idx){
+    var c=courseById(row.courseId);
+    var dur=courseDuration(c);
+    var sessions=Math.max(1,parseInt(row.sessions,10)||1);
+    var opts=state.courses.map(function(cc){
+      return '<option value="'+cc.id+'"'+(String(cc.id)===String(row.courseId)?" selected":"")+">"+
+        esc(courseOptionText(cc))+"</option>"}).join("");
+    return '<div class="bk-item" data-bk-idx="'+idx+'">'+
+      '<select class="inp bk-item-course" aria-label="第 '+(idx+1)+' 門課程">'+opts+"</select>"+
+      '<div class="bk-item-row"><span class="qty-label">扣幾堂</span>'+
+      '<span class="stepper"><button type="button" data-bk-dec aria-label="少一堂">−</button>'+
+      '<input type="number" min="1" max="20" inputmode="numeric" value="'+sessions+'" aria-label="堂數">'+
+      '<button type="button" data-bk-inc aria-label="多一堂">＋</button></span>'+
+      '<span class="bk-item-sub'+(dur?"":" unset")+'">'+
+        (dur?"每堂 "+dur+" 分鐘・小計 "+fmtMinutes(dur*sessions):"⏱ 每堂時間未設定（到總覽按「設定時間」）")+"</span>"+
+      (bkItems.length>1?'<button type="button" class="bk-remove" data-bk-remove>移除</button>':"")+
+      "</div></div>";
+  }).join("");
+  renderBookingSummary();
+}
+function renderBookingSummary(){
+  var box=$("#bkSummary");if(!box)return;
+  var items=aggregateItems(currentBkItems());
+  if(!items.length){box.innerHTML="";return}
+  var t=itemsTotals(items);
+  var time=$("#bkTime").value;
+  var end=time&&t.minutes>0?addMinutesToTime(time,t.minutes):"";
+  var h="合計：<b>"+t.sessions+" 堂</b>"+
+    (t.minutes>0?"・總時間約 <b>"+esc(fmtMinutes(t.minutes))+"</b>":"")+
+    (end?"・"+esc(String(time).slice(0,5))+" 開始，預計 <b>"+esc(end)+"</b> 結束":"");
+  if(t.unknown)h+='<br><span class="warn">其中 '+t.unknown+' 堂課程每堂時間未設定，總時間未含；到總覽頁按該課程「⏱ 設定時間」補上。</span>';
+  items.forEach(function(it){
+    var c=courseById(it.course_id);
+    if(c&&it.sessions>(+c.remaining||0))
+      h+='<br><span class="warn">⚠「'+esc(it.course_name)+"」只剩 "+(+c.remaining||0)+" 堂，不夠扣 "+it.sessions+" 堂。</span>";
+  });
+  box.innerHTML=h;
+}
+$("#bkAddItem").onclick=function(){
+  var used={};
+  bkItems.forEach(function(r){used[String(r.courseId)]=true});
+  var next=state.courses.filter(function(c){return !used[String(c.id)]})[0]||state.courses[0];
+  bkItems.push({courseId:next?next.id:null,sessions:1});
+  renderBookingItems();updateBookingTeachers();
+  var sels=$$("#bkItems .bk-item-course");
+  if(sels.length)sels[sels.length-1].focus();
+};
+$("#bkItems").addEventListener("change",function(ev){
+  var rowEl=ev.target.closest("[data-bk-idx]");if(!rowEl)return;
+  var idx=+rowEl.dataset.bkIdx;
+  if(ev.target.classList.contains("bk-item-course")){
+    bkItems[idx].courseId=+ev.target.value;
+    renderBookingItems();updateBookingTeachers();
+  }
+});
+$("#bkItems").addEventListener("input",function(ev){
+  var rowEl=ev.target.closest("[data-bk-idx]");if(!rowEl)return;
+  if(ev.target.tagName!=="INPUT")return;
+  var idx=+rowEl.dataset.bkIdx;
+  var v=parseInt(ev.target.value,10);
+  bkItems[idx].sessions=isNaN(v)?1:Math.min(20,Math.max(1,v));
+  renderBookingSummary();
+});
+$("#bkItems").addEventListener("click",function(ev){
+  var rowEl=ev.target.closest("[data-bk-idx]");if(!rowEl)return;
+  var idx=+rowEl.dataset.bkIdx;
+  if(ev.target.closest("[data-bk-inc]")){
+    bkItems[idx].sessions=Math.min(20,(parseInt(bkItems[idx].sessions,10)||1)+1);
+    renderBookingItems();
+  }else if(ev.target.closest("[data-bk-dec]")){
+    bkItems[idx].sessions=Math.max(1,(parseInt(bkItems[idx].sessions,10)||1)-1);
+    renderBookingItems();
+  }else if(ev.target.closest("[data-bk-remove]")){
+    bkItems.splice(idx,1);
+    if(!bkItems.length)bkItems=[{courseId:null,sessions:1}];
+    renderBookingItems();updateBookingTeachers();
+  }
+});
 
 /* ================= 老師管理 ================= */
 function teacherById(id){for(var i=0;i<state.teachers.length;i++)if(String(state.teachers[i].id)===String(id))return state.teachers[i];return null}
@@ -1167,11 +1476,15 @@ function leaveConflict(tid,date,time){
   return null;
 }
 function leaveOn(tid,date){var ls=leavesOn(tid,date);return ls.length?ls[0]:null}
-function teacherEligibility(courseId,date,time){
+function teacherEligibility(courseIds,date,time){
+  /* courseIds 可傳單一 id 或陣列；多門課程時老師要全部都會 */
+  var ids=(Array.isArray(courseIds)?courseIds:[courseIds])
+    .filter(function(x){return x!==null&&x!==undefined&&x!==""}).map(String);
   var ok=[],onLeave=[],noSkill=[],inactive=[],otherHalf=[];
   state.teachers.forEach(function(t){
     if(t.active===false){inactive.push(t);return}
-    if(courseId&&teacherCourseIds(t.id).indexOf(String(courseId))<0){noSkill.push(t);return}
+    var skills=teacherCourseIds(t.id);
+    if(ids.some(function(id){return skills.indexOf(id)<0})){noSkill.push(t);return}
     var lv=leaveConflict(t.id,date,time);
     if(lv){onLeave.push({teacher:t,leave:lv});return}
     ok.push(t);
@@ -1196,7 +1509,9 @@ function specChipsHTML(selected,attr){
   if(!state.courses.length)return '<span class="hint">還沒有課程資料</span>';
   return state.courses.map(function(c){
     var on=!!selected[String(c.id)];
-    return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+'" '+attr+'="'+c.id+'">'+esc(c.name)+"</button>";
+    var dur=courseDuration(c);
+    return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+'" '+attr+'="'+c.id+'">'+
+      esc(c.name)+(dur?"（每堂 "+dur+" 分）":"（時間未設定）")+"</button>";
   }).join("");
 }
 function leaveText(l){
@@ -1229,7 +1544,8 @@ function renderTeachers(){
         '<div class="row1"><div class="title">'+esc(t.name)+"</div>"+
         (t.active===false?'<span class="badge cancel">停用中</span>':'<span class="badge ok">可預約</span>')+"</div>"+
         '<div class="detail">專長：'+(specs.length
-          ?specs.map(function(c){return '<span class="spec-tag">'+esc(c.name)+"</span>"}).join("")
+          ?specs.map(function(c){var dur=courseDuration(c);
+              return '<span class="spec-tag">'+esc(c.name)+(dur?"・每堂 "+dur+" 分":"・時間未設定")+"</span>"}).join("")
           :"<b>尚未勾選</b>（預約時不會出現）")+
         (t.note?"<br>備註："+esc(t.note):"")+
         "<br>"+monthLabel(selectedLeaveMonth)+"休假："+(monthLeaves.length
@@ -1473,7 +1789,9 @@ function updateBookingTeachers(){
   var sel=$("#bkTeacher"),hint=$("#bkTeacherHint");
   if(!sel)return;
   var prev=sel.value;
-  var course=courseById($("#bkCourse").value);
+  var items=aggregateItems(currentBkItems());
+  var courseIds=items.map(function(it){return it.course_id});
+  var courseNames=items.map(function(it){return it.course_name}).join("＋");
   var date=$("#bkDate").value;
   var time=$("#bkTime").value;
   var bp=bookingPeriod(time);
@@ -1489,73 +1807,107 @@ function updateBookingTeachers(){
     hint.textContent="尚未新增老師，先不指定也能預約。到「老師」分頁新增老師與專長後，這裡就能選。";
     return;
   }
-  if(!course||!date){
-    hint.textContent="選好課程、日期和時間後，這裡只會出現會該療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。";
+  if(!items.length||!date){
+    hint.textContent="選好課程、日期和時間後，這裡只會出現會上面全部療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。";
     return;
   }
-  var r=teacherEligibility(course.id,date,time);
+  var r=teacherEligibility(courseIds,date,time);
   sel.innerHTML='<option value="">不指定老師</option>'+r.ok.map(function(t){
     return '<option value="'+t.id+'">'+esc(t.name)+"</option>"}).join("");
   if(prev&&r.ok.some(function(t){return String(t.id)===String(prev)}))sel.value=prev;
   var when=fmtDate(date)+(time?" "+String(time).slice(0,5)+"（"+periodLabel(bp)+"）":"");
   var parts=[];
   parts.push(r.ok.length
-    ?when+"「"+course.name+"」可選老師 "+r.ok.length+" 位："+r.ok.map(function(t){return t.name}).join("、")
-    :when+"「"+course.name+"」目前沒有可選的老師，可先不指定或換日期／時段／課程");
+    ?when+"「"+courseNames+"」可選老師 "+r.ok.length+" 位："+r.ok.map(function(t){return t.name}).join("、")
+    :when+"「"+courseNames+"」目前沒有一位老師會全部課程又沒休假，可先不指定或換日期／時段／課程");
   if(r.onLeave.length)parts.push((bp?periodLabel(bp):"當天")+"休假不能選："+r.onLeave.map(function(x){
     return x.teacher.name+"（"+leaveText(x.leave)+"）"}).join("、"));
   if(r.otherHalf.length)parts.push("另一半天休假、這個時段可選："+r.otherHalf.map(function(x){
     return x.teacher.name+"（"+periodLabel(leavePeriod(x.leave))+"休假）"}).join("、"));
-  if(r.noSkill.length)parts.push("不會此療程："+r.noSkill.map(function(t){return t.name}).join("、"));
+  if(r.noSkill.length)parts.push("不會上面全部療程："+r.noSkill.map(function(t){return t.name}).join("、"));
   if(r.inactive.length)parts.push("停用中："+r.inactive.map(function(t){return t.name}).join("、"));
   hint.textContent=parts.join("。")+"。";
   if(!r.ok.length)hint.className="teacher-hint warn";
 }
-$("#bkCourse").addEventListener("change",updateBookingTeachers);
-$("#bkDate").addEventListener("change",updateBookingTeachers);
-$("#bkTime").addEventListener("change",updateBookingTeachers);
-$("#bkTime").addEventListener("input",updateBookingTeachers);
+$("#bkDate").addEventListener("change",function(){renderBookingSummary();updateBookingTeachers()});
+$("#bkTime").addEventListener("change",function(){renderBookingSummary();updateBookingTeachers()});
+$("#bkTime").addEventListener("input",function(){renderBookingSummary();updateBookingTeachers()});
 
 /* ================= 預約動作 ================= */
 $("#bkSubmit").onclick=function(){
   if(!validateWho("booking"))return;
-  var course=courseById($("#bkCourse").value);
-  if(!course){toast("請先選課程");return}
+  var items=aggregateItems(currentBkItems());
+  if(!items.length){toast("請先選課程");return}
   var date=$("#bkDate").value;
   if(!date){toast("請選預約日期");return}
-  var sessions=Math.max(1,parseInt($("#bkSessions").value,10)||1);
+  for(var i=0;i<items.length;i++){
+    var c=courseById(items[i].course_id);
+    if(c&&items[i].sessions>(+c.remaining||0)){
+      toast("「"+items[i].course_name+"」只剩 "+(+c.remaining||0)+" 堂，不夠預約 "+items[i].sessions+" 堂，請減少堂數或先購買加堂");
+      renderBookingSummary();return;
+    }
+  }
   var teacher=teacherById($("#bkTeacher").value);
   if(teacher){
     var bkTime=$("#bkTime").value;
-    var chk=teacherEligibility(course.id,date,bkTime);
+    var chk=teacherEligibility(items.map(function(it){return it.course_id}),date,bkTime);
     if(!chk.ok.some(function(t){return String(t.id)===String(teacher.id)})){
       var lv=leaveConflict(teacher.id,date,bkTime);
       toast(lv?"「"+teacher.name+"」"+fmtDate(date)+" "+periodLabel(leavePeriod(lv))+"休假中（預約時間 "+(bkTime?String(bkTime).slice(0,5):"未填")+"），請換一位老師、換時段或換日期"
-        :"「"+teacher.name+"」不能接「"+course.name+"」或已停用，請重新選老師");
+        :"「"+teacher.name+"」不會上面全部課程或已停用，請重新選老師");
       updateBookingTeachers();return;
     }
   }
   var btn=this;btn.disabled=true;btn.textContent="建立中…";
   var type=whoState.booking.type,name=whoName("booking");
-  var row={course_id:course.id,course_name:course.name,who_type:type,who_name:name,
-    booking_date:date,booking_time:$("#bkTime").value||"",sessions:sessions,status:"待確認",
-    note:$("#bkNote").value.trim(),created_by:session.user.email||""};
+  var totals=itemsTotals(items);
+  var userNote=$("#bkNote").value.trim();
+  var row={course_id:items[0].course_id,
+    course_name:items.map(function(it){return it.course_name}).join("＋"),
+    who_type:type,who_name:name,
+    booking_date:date,booking_time:$("#bkTime").value||"",sessions:totals.sessions,status:"待確認",
+    items:items,total_minutes:totals.unknown?null:totals.minutes,
+    note:userNote,created_by:session.user.email||""};
   if(!state.teacherTablesMissing){row.teacher_id=teacher?teacher.id:null;row.teacher_name=teacher?teacher.name:""}
-  insertRow("bookings",row).catch(function(e){
-    /* 老師欄位尚未升級時，退回不帶老師欄位建立，避免預約卡住 */
-    if(row.teacher_id!==undefined&&/teacher/i.test(e.message)){
-      delete row.teacher_id;delete row.teacher_name;
-      return insertRow("bookings",row);
-    }
-    throw e;
-  })
+  /* 欄位尚未升級時逐步拿掉新欄位重試；items 被拿掉就把明細存進 note 標記，預約照樣成立 */
+  function tryInsert(){
+    return insertRow("bookings",row).catch(function(e){
+      var msg=e.message||"";
+      if(row.items!==undefined&&/items|total_minutes/i.test(msg)){
+        delete row.items;delete row.total_minutes;
+        row.note=(userNote?userNote+"\n":"")+"[[booking-items:"+JSON.stringify(items)+"]]";
+        return tryInsert();
+      }
+      if(row.teacher_id!==undefined&&/teacher/i.test(msg)){
+        delete row.teacher_id;delete row.teacher_name;
+        return tryInsert();
+      }
+      throw e;
+    });
+  }
+  tryInsert()
   .then(function(){return rememberPerson(type,name)})
-  .then(function(){toast("預約建立好了，按「複製訊息＋開 LINE」傳給店家確認");$("#bkNote").value="";loadAll()})
+  .then(function(){
+    toast("預約建立好了（"+totals.sessions+" 堂"+(totals.minutes>0?"，約 "+fmtMinutes(totals.minutes):"")+"），按「複製訊息＋開 LINE」傳給店家確認");
+    $("#bkNote").value="";bkItems=[{courseId:items[0].course_id,sessions:1}];loadAll()})
   .catch(function(e){toast("建立失敗："+e.message)})
   .then(function(){btn.disabled=false;btn.textContent="建立預約"});
 };
 
 document.addEventListener("click",function(ev){
+  var durBtn=ev.target.closest("[data-duration-course]");
+  if(durBtn){
+    var dc=courseById(durBtn.dataset.durationCourse);
+    if(!dc)return;
+    durationModal(dc).then(function(minutes){
+      if(minutes===undefined)return;
+      saveCourseDuration(dc,minutes).then(function(){
+        toast(minutes?"「"+dc.name+"」已設定每堂 "+minutes+" 分鐘":"「"+dc.name+"」已改回時間未設定");
+        loadAll();
+      }).catch(function(e){toast("儲存時間失敗："+e.message)});
+    });
+    return;
+  }
   var adjBtn=ev.target.closest("[data-adjust-course]");
   if(adjBtn){
     $("#adjCourse").value=adjBtn.dataset.adjustCourse;
@@ -1588,19 +1940,38 @@ document.addEventListener("click",function(ev){
     patchRow("bookings",id,{status:"已確認"}).then(function(){toast("已標記店家確認");loadAll()})
       .catch(function(e){toast("失敗："+e.message)});
   }else if(act==="complete"){
-    var course=courseById(bk.course_id);
-    if(!course){toast("找不到這門課程，無法扣堂");return}
-    confirmModal("做完了，扣 "+bk.sessions+" 堂？",
-      whoLabel(bk.who_type,bk.who_name)+"・"+bk.course_name+"，目前剩 "+course.remaining+" 堂，扣完剩 "+(course.remaining-bk.sessions)+" 堂。",
+    var items=aggregateItems(bookingItems(bk));
+    var totals=itemsTotals(items);
+    var plan=[];
+    for(var i=0;i<items.length;i++){
+      var course=courseById(items[i].course_id);
+      if(!course){toast("找不到課程「"+items[i].course_name+"」，無法扣堂");return}
+      if(items[i].sessions>(+course.remaining||0)){
+        toast("堂數不足：「"+course.name+"」只剩 "+course.remaining+" 堂，要扣 "+items[i].sessions+" 堂，請先購買加堂或校正堂數");
+        return;
+      }
+      plan.push({course:course,sessions:items[i].sessions});
+    }
+    confirmModal("做完了，扣 "+totals.sessions+" 堂？",
+      whoLabel(bk.who_type,bk.who_name)+"・"+
+      plan.map(function(p){return p.course.name+" "+p.sessions+" 堂（剩 "+p.course.remaining+"→"+(p.course.remaining-p.sessions)+"）"}).join("、")+
+      (totals.minutes>0?"。總時間約 "+fmtMinutes(totals.minutes)+"。":"。"),
       "扣堂").then(function(yes){
       if(!yes)return;
-      doDeduct(course,bk.who_type,bk.who_name,bk.sessions,todayStr(),bk.note||"",bk.id)
-      .then(function(){return patchRow("bookings",id,{status:"已完成"})})
-      .then(function(){toast("扣堂完成，紀錄已保存");loadAll()})
-      .catch(function(e){toast(e.message)});
+      var chain=Promise.resolve();
+      plan.forEach(function(p){
+        chain=chain.then(function(){
+          return doDeduct(p.course,bk.who_type,bk.who_name,p.sessions,todayStr(),
+            cleanBookingNote(bk.note),bk.id)});
+      });
+      chain.then(function(){return patchRow("bookings",id,{status:"已完成"})})
+      .then(function(){toast("扣堂完成（"+totals.sessions+" 堂），紀錄已保存");loadAll()})
+      .catch(function(e){toast(e.message);loadAll()});
     });
   }else if(act==="cancel"){
-    confirmModal("取消這筆預約？",whoLabel(bk.who_type,bk.who_name)+"・"+bk.course_name+"・"+fmtDate(bk.booking_date),"取消預約")
+    confirmModal("取消這筆預約？",whoLabel(bk.who_type,bk.who_name)+"・"+
+      aggregateItems(bookingItems(bk)).map(function(it){return it.course_name+"×"+it.sessions}).join("＋")+
+      "・"+fmtDate(bk.booking_date),"取消預約")
     .then(function(yes){if(!yes)return;
       patchRow("bookings",id,{status:"已取消"}).then(function(){toast("預約已取消");loadAll()})
         .catch(function(e){toast("失敗："+e.message)})});
@@ -1613,6 +1984,16 @@ document.addEventListener("click",function(ev){
 });
 
 /* ================= 直接扣堂 ================= */
+function updateDeductDuration(){
+  var c=courseById($("#ddCourse").value);
+  var s=Math.max(1,parseInt($("#ddSessions").value,10)||1);
+  var dur=courseDuration(c);
+  $("#ddDuration").textContent=!c?"":dur
+    ?"⏱ 「"+c.name+"」每堂 "+dur+" 分鐘，"+s+" 堂共約 "+fmtMinutes(dur*s)
+    :"⏱ 「"+c.name+"」每堂時間未設定（到總覽按「設定時間」補上）";
+}
+$("#ddCourse").addEventListener("change",updateDeductDuration);
+$("#ddSessions").addEventListener("input",updateDeductDuration);
 $("#ddSubmit").onclick=function(){
   if(!validateWho("deduct"))return;
   var course=courseById($("#ddCourse").value);
@@ -1666,9 +2047,18 @@ $("#buySubmit").onclick=function(){
     var name=$("#buyNewName").value.trim();
     if(!name){toast("請填新課程名稱");btn.disabled=false;btn.textContent="登記購買並加堂";return}
     var exist=state.courses.filter(function(c){return c.name===name})[0];
+    var newDur=parseInt($("#buyNewDuration").value,10);
     coursePromise=exist?Promise.resolve(exist)
       :insertRow("courses",{name:name,remaining:0,total:0,used:0,
-          sort_order:state.courses.length+1});
+          sort_order:state.courses.length+1,
+          duration_minutes:(newDur>0&&newDur<=480)?newDur:null,
+          note:(newDur>0&&newDur<=480)?"[每堂"+newDur+"分鐘]":""})
+        .catch(function(e){
+          if(!/duration_minutes/i.test(e.message||""))throw e;
+          return insertRow("courses",{name:name,remaining:0,total:0,used:0,
+            sort_order:state.courses.length+1,
+            note:(newDur>0&&newDur<=480)?"[每堂"+newDur+"分鐘]":""});
+        });
   }else{
     coursePromise=Promise.resolve(courseById($("#buyCourse").value));
   }
@@ -1681,7 +2071,7 @@ $("#buySubmit").onclick=function(){
     }).then(function(){return course});
   }).then(function(course){
     toast("已加 "+sessions+" 堂到「"+course.name+"」");
-    $("#buySessions").value="";$("#buyCost").value="";$("#buyNote").value="";$("#buyNewName").value="";
+    $("#buySessions").value="";$("#buyCost").value="";$("#buyNote").value="";$("#buyNewName").value="";$("#buyNewDuration").value="";
     updatePerSession();loadAll();
   }).catch(function(e){toast("登記失敗："+e.message)})
   .then(function(){btn.disabled=false;btn.textContent="登記購買並加堂"});
@@ -1692,7 +2082,7 @@ function updateAdjustPreview(){
   var course=courseById($("#adjCourse").value);
   var cur=$("#adjCurrent"),diff=$("#adjDiff");
   if(!course){cur.textContent="目前系統剩餘：—";diff.textContent="";return}
-  cur.innerHTML="目前系統剩餘：<b>"+(+course.remaining||0)+"</b> 堂（共 "+(+course.total||0)+" 堂・已用 "+(+course.used||0)+" 堂）";
+  cur.innerHTML="目前系統剩餘：<b>"+(+course.remaining||0)+"</b> 堂（共 "+(+course.total||0)+" 堂・已用 "+(+course.used||0)+" 堂・⏱ "+durationLabel(course)+"）";
   var raw=$("#adjRemaining").value;
   if(raw===""){diff.textContent="";return}
   var target=parseInt(raw,10);
