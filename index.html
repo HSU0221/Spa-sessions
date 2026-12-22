@@ -131,9 +131,9 @@
 
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0d1338;border-top:3px solid #2a3380;
     padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
-  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
-  nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 1px;font-size:.98rem;font-weight:900;min-height:58px;line-height:1.25}
-  nav.tabs button .ic{display:block;font-size:1.45rem;line-height:1.15}
+  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 1px;font-size:.92rem;font-weight:900;min-height:58px;line-height:1.25}
+  nav.tabs button .ic{display:block;font-size:1.3rem;line-height:1.15}
   nav.tabs button.on{background:var(--yellow);color:#3a2e00}
 
   #toast{position:fixed;left:50%;bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);
@@ -147,6 +147,55 @@
   .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
   .modal .row button{border:0;border-radius:15px;padding:16px;font-size:1.2rem;font-weight:900;min-height:60px}
   .m-cancel{background:#e8eaff;color:var(--ink)} .m-ok{background:var(--pink);color:#fff}
+  /* ---------- 老師管理 ---------- */
+  .spec-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .spec-chips button{border:3px solid #c9ceff;background:#fff;color:var(--muted);border-radius:999px;
+    padding:10px 16px;font-weight:900;font-size:1.02rem;min-height:50px}
+  .spec-chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .spec-tag{display:inline-block;background:#e6fff8;color:#046c4e;border:2px solid var(--teal);
+    border-radius:999px;padding:3px 12px;font-weight:900;font-size:.95rem;margin:3px 4px 0 0}
+  .teacher-hint{background:#eef7ff;border:3px solid #7db3ff;border-radius:14px;padding:12px 14px;
+    font-size:1.02rem;font-weight:800;line-height:1.6;color:#123;margin-top:10px}
+  .teacher-hint.warn{background:#fff7cc;border-color:var(--yellow);color:#5c4a00}
+  .leave-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff0f5;
+    border:3px solid #ffb3cd;border-radius:14px;padding:10px 12px;margin-top:8px}
+  .leave-row .lv{flex:1;min-width:180px;font-size:1.05rem;font-weight:900;color:#a3003a;line-height:1.5}
+  .leave-row button{border:0;border-radius:11px;padding:10px 14px;font-size:1rem;font-weight:900;min-height:48px}
+  .teacher-off{opacity:.62}
+  .sub-panel{background:#f2f4ff;border:3px solid #c9ceff;border-radius:16px;padding:14px;margin-top:14px}
+  .sub-panel h4{margin:0 0 4px;font-size:1.15rem;font-weight:900}
+  .month-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0}
+  .month-nav button{border:3px solid var(--blue);background:#eef2ff;color:var(--blue);border-radius:14px;
+    padding:12px 6px;font-size:1.08rem;font-weight:900;min-height:56px}
+  .month-title{font-size:1.55rem;font-weight:900;text-align:center;white-space:nowrap;color:var(--ink)}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.98rem;font-weight:900;color:var(--muted)}
+  .cal-legend .sw{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:-3px;margin-right:5px;border:2px solid rgba(0,0,0,.15)}
+  .leave-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+  .cal-head{text-align:center;font-weight:900;font-size:1.02rem;color:var(--muted);padding:2px 0}
+  .cal-head.sun{color:var(--red)} .cal-head.sat{color:var(--blue)}
+  .cal-day{border:3px solid #c9ceff;background:#fff;color:var(--ink);border-radius:14px;min-height:64px;padding:6px 1px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:900}
+  .cal-day .d{font-size:1.4rem;line-height:1;font-variant-numeric:tabular-nums}
+  .cal-day .tag{font-size:.82rem;line-height:1.25;border-radius:999px;padding:1px 7px;background:#e8eaff;color:var(--muted);white-space:nowrap}
+  .cal-day.blank{visibility:hidden}
+  .cal-day.today{border-color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange)}
+  .cal-day.sel-morning{background:var(--orange);border-color:#c75e00;color:#fff}
+  .cal-day.sel-afternoon{background:var(--blue);border-color:#173ea8;color:#fff}
+  .cal-day.sel-full{background:var(--pink);border-color:#c4005c;color:#fff}
+  .cal-day.sel-morning .tag,.cal-day.sel-afternoon .tag,.cal-day.sel-full .tag{background:#fff;color:var(--ink)}
+  .cal-day.exist{background:#ffe3ec;border-color:#ff8fb5;border-style:dashed;color:#a3003a;cursor:not-allowed}
+  .cal-day.exist .tag{background:#fff;color:#a3003a}
+  .sel-summary{margin-top:14px;font-size:1.12rem;font-weight:900;line-height:1.5}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .quick-row button{border:3px solid #c9ceff;background:#fff;color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;font-size:1.02rem;min-height:50px}
+  .sel-leave-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:3px solid #c9ceff;border-radius:16px;padding:10px 12px;margin-top:8px}
+  .sel-leave-row .sd{font-size:1.12rem;font-weight:900;min-width:150px}
+  .period-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-width:220px}
+  .period-seg button{border:3px solid #c9ceff;background:#fff;color:var(--muted);border-radius:12px;padding:11px 2px;font-size:1.08rem;font-weight:900;min-height:54px}
+  .period-seg button.on-morning{background:var(--orange);border-color:#c75e00;color:#fff}
+  .period-seg button.on-afternoon{background:var(--blue);border-color:#173ea8;color:#fff}
+  .period-seg button.on-full{background:var(--pink);border-color:#c4005c;color:#fff}
+  .sel-remove{border:0;background:#ffe3ec;color:#a3003a;border-radius:11px;padding:10px 13px;font-size:1rem;font-weight:900;min-height:50px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -231,9 +280,12 @@
             <div><label class="f" for="bkDate">日期</label><input class="inp" id="bkDate" type="date"></div>
             <div><label class="f" for="bkTime">時間</label><input class="inp" id="bkTime" type="time" value="14:00"></div>
           </div>
+          <label class="f" for="bkTeacher">指定老師（依課程＋日期＋時間自動篩選）</label>
+          <select class="inp" id="bkTeacher"></select>
+          <div class="teacher-hint" id="bkTeacherHint">選好課程、日期和時間後，這裡只會出現會該療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。</div>
           <div class="grid2">
             <div><label class="f" for="bkSessions">扣幾堂</label><input class="inp" id="bkSessions" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
-            <div><label class="f" for="bkNote">備註（可空）</label><input class="inp" id="bkNote" type="text" placeholder="指定老師等"></div>
+            <div><label class="f" for="bkNote">備註（可空）</label><input class="inp" id="bkNote" type="text" placeholder="其他需求"></div>
           </div>
           <button class="submit pink" id="bkSubmit" type="button">建立預約</button>
         </div>
@@ -316,6 +368,57 @@
         <div id="adjustList"></div>
       </section>
 
+      <!-- 老師管理 -->
+      <section data-tab="teachers" class="hidden">
+        <div class="setup hidden" id="teacherSetupBox" style="margin:0 0 16px"></div>
+        <div class="panel">
+          <h3>新增老師</h3>
+          <p class="hint">填老師姓名，勾選她能接的療程（專長，可多選）。預約時只會出現會該療程、該時段沒休假的老師。</p>
+          <label class="f" for="tName">老師姓名</label>
+          <input class="inp" id="tName" type="text" placeholder="例如：小美老師" autocomplete="off">
+          <label class="f">能接的療程（專長）</label>
+          <div class="spec-chips" id="newTeacherSpecs"></div>
+          <label class="f" for="tNote">備註（可空）</label>
+          <input class="inp" id="tNote" type="text" placeholder="例如：只接晚上">
+          <button class="submit pink" id="tSubmit" type="button">新增老師</button>
+        </div>
+        <h2 class="sec"><span class="bar"></span>老師名單</h2>
+        <div id="teacherList"></div>
+        <h2 class="sec"><span class="bar"></span>月份休假表</h2>
+        <div class="panel">
+          <p class="hint">休假每個月分開排，不是固定排班。切換月份查看該月休假，在下方日曆多選日期、逐日分早上／下午／全天。</p>
+          <div class="month-nav">
+            <button type="button" id="leavePrevMonth">◀ 上個月</button>
+            <div class="month-title" id="leaveMonthTitle">—</div>
+            <button type="button" id="leaveNextMonth">下個月 ▶</button>
+          </div>
+          <button type="button" class="adjust-btn" id="leaveThisMonth" style="margin:0 0 6px">回到本月</button>
+          <div id="leaveOverview"></div>
+          <div class="sub-panel">
+            <h4>新增休假（<span id="leaveFormMonth">本月</span>）</h4>
+            <label class="f" for="lvTeacher">老師</label>
+            <select class="inp" id="lvTeacher"></select>
+            <p class="hint" style="margin-top:10px">點日曆多選休假日期（再點一次取消），選好後在下方逐日選<b>早上／下午／全天</b>。12:00 前算早上，12:00 起算下午，預約會依時間自動擋休假老師。</p>
+            <div class="cal-legend">
+              <span><span class="sw" style="background:var(--orange)"></span>早上</span>
+              <span><span class="sw" style="background:var(--blue)"></span>下午</span>
+              <span><span class="sw" style="background:var(--pink)"></span>全天</span>
+              <span><span class="sw" style="background:#ffe3ec;border-style:dashed;border-color:#ff8fb5"></span>已有休假</span>
+            </div>
+            <div id="leaveCalendar"></div>
+            <div id="leaveSelection"></div>
+            <label class="f" for="lvNote">備註（可空，會套用到這次選的所有日期）</label>
+            <input class="inp" id="lvNote" type="text" placeholder="例如：出國、進修">
+            <button class="submit pink" id="lvSubmit" type="button">儲存選取的休假</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:22px">
+          <h3>管理員工具</h3>
+          <p class="hint">老師資料表還沒建好、或休假表還沒升級 period 欄位（分早上／下午／全天）時，複製升級 SQL 到 Supabase 的 SQL Editor 按 Run（不影響既有堂數，可重複執行）。</p>
+          <button class="submit orange" id="copyTeacherSqlBtn" type="button" style="margin-top:6px">複製老師表升級 SQL</button>
+        </div>
+      </section>
+
       <!-- 紀錄 -->
       <section data-tab="records" class="hidden">
         <h2 class="sec" style="margin-top:4px"><span class="bar"></span>全部紀錄</h2>
@@ -330,6 +433,7 @@
           <h3>管理員工具</h3>
           <p class="hint">資料表還沒建好時，複製 SQL 到 Supabase 的 SQL Editor 按 Run。</p>
           <button class="submit orange" id="copySqlBtn" type="button" style="margin-top:6px">複製 SQL 建置檔</button>
+          <button class="submit purple" id="copyTeacherSqlBtn2" type="button" style="margin-top:12px">複製老師表升級 SQL</button>
         </div>
       </section>
     </div>
@@ -342,6 +446,7 @@
       <button type="button" data-go="deduct"><span class="ic">✂️</span>扣堂</button>
       <button type="button" data-go="buy"><span class="ic">🛒</span>購買</button>
       <button type="button" data-go="adjust"><span class="ic">🔧</span>校正</button>
+      <button type="button" data-go="teachers"><span class="ic">💆</span>老師</button>
       <button type="button" data-go="records"><span class="ic">🧾</span>紀錄</button>
     </div>
   </nav>
@@ -358,7 +463,14 @@ var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 var LINE_URL = "https://page.line.me/qxr3508v";
 
 var session = null; /* {access_token, user:{email}} 只放記憶體 */
-var state = { courses:[], bookings:[], ledger:[], purchases:[], people:[], tablesMissing:false, recFilter:"all" };
+var state = { courses:[], bookings:[], ledger:[], purchases:[], people:[],
+  teachers:[], teacherCourses:[], teacherLeaves:[], teacherTablesMissing:false, teacherPeriodMissing:false,
+  tablesMissing:false, recFilter:"all" };
+var newTeacherSpecs = {}; /* courseId -> true */
+var editSpecs = {}; /* 編輯專長時 courseId -> true */
+var editingTeacherId = null;
+var selectedLeaveMonth = todayStr().slice(0,7); /* YYYY-MM，休假以月份管理 */
+var leaveSelection = {}; /* 日曆多選：'YYYY-MM-DD' -> 'morning'|'afternoon'|'full' */
 var whoState = { booking:{type:"春弘"}, deduct:{type:"春弘"} };
 var COLORS = ["#ff2e88","#245bff","#00c9a7","#ff7a00","#7c3aed","#e60023","#0090d9","#d97706","#059669","#db2777","#4f46e5","#0d9488"];
 
@@ -401,6 +513,71 @@ function patchRow(table,id,patch){return api("/rest/v1/"+table+"?id=eq."+id,{met
   .then(function(d){return Array.isArray(d)?d[0]:d})}
 function deleteRow(table,id){return api("/rest/v1/"+table+"?id=eq."+id,{method:"DELETE"})}
 function rpc(fn,args){return api("/rest/v1/rpc/"+fn,{method:"POST",body:args})}
+
+/* ================= 老師表升級 SQL（既有資料庫也能直接跑） ================= */
+var TEACHER_SQL = [
+"-- 舒壓課程：老師管理升級（老師／專長／休假分早上・下午・全天）",
+"-- 用法：Supabase 左邊選單 SQL Editor → New query → 貼上整段 → Run",
+"-- 只新增老師相關表與欄位（teacher_leaves.period、預約的老師欄位），不影響既有堂數與紀錄，可重複執行。",
+"",
+"create table if not exists public.teachers (",
+"  id bigint generated always as identity primary key,",
+"  name text not null unique,",
+"  note text default '',",
+"  active boolean not null default true,",
+"  sort_order int not null default 0,",
+"  created_by text default '',",
+"  created_at timestamptz not null default now(),",
+"  updated_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.teacher_courses (",
+"  id bigint generated always as identity primary key,",
+"  teacher_id bigint not null references public.teachers(id) on delete cascade,",
+"  course_id bigint not null references public.courses(id) on delete cascade,",
+"  created_at timestamptz not null default now(),",
+"  unique (teacher_id, course_id)",
+");",
+"",
+"create table if not exists public.teacher_leaves (",
+"  id bigint generated always as identity primary key,",
+"  teacher_id bigint not null references public.teachers(id) on delete cascade,",
+"  start_date date not null,",
+"  end_date date not null,",
+"  period text not null default 'full' check (period in ('morning','afternoon','full')),",
+"  note text default '',",
+"  created_by text default '',",
+"  created_at timestamptz not null default now(),",
+"  check (end_date >= start_date)",
+");",
+"",
+"-- 已建過舊版 teacher_leaves 的升級：加 period 欄位（morning=早上、afternoon=下午、full=全天；舊休假自動算全天）",
+"alter table public.teacher_leaves add column if not exists period text not null default 'full';",
+"do $$ begin",
+"  if not exists (select 1 from pg_constraint where conname = 'teacher_leaves_period_check') then",
+"    alter table public.teacher_leaves add constraint teacher_leaves_period_check",
+"      check (period in ('morning','afternoon','full'));",
+"  end if;",
+"end $$;",
+"create index if not exists idx_teacher_leaves_teacher_date",
+"  on public.teacher_leaves (teacher_id, start_date, end_date);",
+"",
+"alter table public.bookings add column if not exists teacher_id bigint references public.teachers(id) on delete set null;",
+"alter table public.bookings add column if not exists teacher_name text default '';",
+"",
+"alter table public.teachers enable row level security;",
+"alter table public.teacher_courses enable row level security;",
+"alter table public.teacher_leaves enable row level security;",
+"",
+"do $$ declare t text; begin",
+"  foreach t in array array['teachers','teacher_courses','teacher_leaves'] loop",
+"    execute format('drop policy if exists family_all on public.%I', t);",
+"    execute format('create policy family_all on public.%I for all to authenticated using (true) with check (true)', t);",
+"    execute format('grant select, insert, update, delete on public.%I to authenticated', t);",
+"  end loop;",
+"end $$;",
+"grant usage, select on all sequences in schema public to authenticated;"
+].join("\n");
 
 /* ================= SQL 建置檔 ================= */
 var SETUP_SQL = [
@@ -522,7 +699,7 @@ var SETUP_SQL = [
 "  ('80堂綜合卡（開背穴或石墨烯局部）', 80, 80, 0, 9),",
 "  ('全身+檀金50分+眼額', 60, 60, 0, 10)",
 "on conflict (name) do nothing;"
-].join("\n");
+].join("\n") + "\n\n" + TEACHER_SQL;
 
 function setupHTML(){
   return "<h2>⚠ 資料表還沒建好（管理員看這裡）</h2>"+
@@ -562,6 +739,36 @@ function bindCopySql(){
 }
 $("#copySqlBtn").onclick=function(){copyText(SETUP_SQL).then(function(ok){
   toast(ok?"SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})};
+function copyTeacherSql(){copyText(TEACHER_SQL).then(function(ok){
+  toast(ok?"老師表 SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})}
+$("#copyTeacherSqlBtn").onclick=copyTeacherSql;
+$("#copyTeacherSqlBtn2").onclick=copyTeacherSql;
+function renderTeacherSetup(){
+  var box=$("#teacherSetupBox");
+  if(state.teacherTablesMissing){
+    box.innerHTML="<h2>⚠ 老師資料表還沒建好</h2>"+
+      "<p>老師管理需要先建三張新表（teachers、teacher_courses、teacher_leaves），只跑一次就好，不影響既有堂數：</p><ol>"+
+      "<li>開 Supabase 專案，左邊選單點 <b>SQL Editor</b> → <b>New query</b></li>"+
+      "<li>點下面按鈕複製 SQL，整段貼上按 <b>Run</b></li>"+
+      "<li>回來按上方「重新整理」，就能新增老師了</li></ol>"+
+      '<button type="button" class="copy-sql" id="copyTeacherSqlBtn3">複製老師表升級 SQL</button>';
+    box.classList.remove("hidden");
+    $("#copyTeacherSqlBtn3").onclick=copyTeacherSql;
+    return;
+  }
+  if(state.teacherPeriodMissing){
+    box.innerHTML="<h2>⚠ 休假表需要升級（分早上／下午）</h2>"+
+      "<p>teacher_leaves 還沒有 <b>period</b> 欄位，跑一次升級 SQL 就能分早上、下午、全天排休；舊休假會自動算全天，不影響既有堂數：</p><ol>"+
+      "<li>開 Supabase 專案，左邊選單點 <b>SQL Editor</b> → <b>New query</b></li>"+
+      "<li>點下面按鈕複製 SQL，整段貼上按 <b>Run</b></li>"+
+      "<li>回來按上方「重新整理」，就能用日曆多選排休了</li></ol>"+
+      '<button type="button" class="copy-sql" id="copyTeacherSqlBtn3">複製老師表升級 SQL</button>';
+    box.classList.remove("hidden");
+    $("#copyTeacherSqlBtn3").onclick=copyTeacherSql;
+    return;
+  }
+  box.classList.add("hidden");box.innerHTML="";
+}
 
 /* 探測資料表是否存在（未登入也能判斷） */
 function probeTables(){
@@ -632,6 +839,28 @@ function enterApp(){
 }
 
 /* ================= 載入資料 ================= */
+/* 老師表未建時不擋其他功能，只標記缺表並提示跑升級 SQL */
+function loadTeachers(){
+  return Promise.all([
+    rest("teachers","select=*&order=sort_order.asc,id.asc"),
+    rest("teacher_courses","select=*"),
+    rest("teacher_leaves","select=*&order=start_date.asc,id.asc"),
+    /* 探測 period 欄位是否已升級（欄位不存在才算未升級，其他錯誤不誤報） */
+    rest("teacher_leaves","select=period&limit=1").then(function(){return true})
+      .catch(function(e){
+        return !(e.code==="PGRST204"||e.code==="42703"||/period/i.test(e.message||""));
+      })
+  ]).then(function(r){
+    state.teachers=r[0]||[];state.teacherCourses=r[1]||[];state.teacherLeaves=r[2]||[];
+    state.teacherTablesMissing=false;
+    state.teacherPeriodMissing=!r[3];
+  }).catch(function(e){
+    state.teachers=[];state.teacherCourses=[];state.teacherLeaves=[];
+    state.teacherTablesMissing=(e.code==="PGRST205"||e.status===404);
+    state.teacherPeriodMissing=false;
+    if(!state.teacherTablesMissing)toast("老師資料載入失敗："+e.message);
+  });
+}
 function loadAll(){
   $("#loadingBox").classList.remove("hidden");
   Promise.all([
@@ -639,7 +868,8 @@ function loadAll(){
     rest("bookings","select=*&order=booking_date.asc,booking_time.asc,id.asc"),
     rest("ledger","select=*&order=created_at.desc&limit=300"),
     rest("purchases","select=*&order=created_at.desc&limit=200"),
-    rest("people","select=*&order=name.asc")
+    rest("people","select=*&order=name.asc"),
+    loadTeachers()
   ]).then(function(r){
     state.courses=r[0]||[];state.bookings=r[1]||[];state.ledger=r[2]||[];
     state.purchases=r[3]||[];state.people=r[4]||[];
@@ -713,6 +943,8 @@ function renderAll(animate){
   renderRecords();
   fillCourseSelects();
   renderChips();
+  renderTeachers();
+  updateBookingTeachers();
 }
 function statusBadge(s){
   var cls=s==="待確認"?"wait":s==="已確認"?"ok":s==="已完成"?"done":"cancel";
@@ -722,6 +954,7 @@ function bookingMsg(b){
   return "您好，我想預約詩嫚特新莊店課程：\n"+
     "預約人："+whoLabel(b.who_type,b.who_name)+"\n"+
     "課程："+b.course_name+"（"+b.sessions+"堂）\n"+
+    (b.teacher_name?"指定老師："+b.teacher_name+"\n":"")+
     "時間："+fmtDate(b.booking_date)+(b.booking_time?" "+String(b.booking_time).slice(0,5):"")+
     (b.note?"\n備註："+b.note:"")+
     "\n麻煩協助確認，謝謝！";
@@ -731,6 +964,7 @@ function bookingHTML(b){
   var h='<div class="item"><div class="row1"><div class="title">'+esc(b.course_name)+'</div>'+statusBadge(b.status)+"</div>"+
     '<div class="detail"><b>'+esc(whoLabel(b.who_type,b.who_name))+"</b>・"+esc(fmtDate(b.booking_date))+
     (b.booking_time?" "+esc(String(b.booking_time).slice(0,5)):"")+"・"+b.sessions+" 堂"+
+    (b.teacher_name?"<br>指定老師：<b>"+esc(b.teacher_name)+"</b>":"")+
     (b.note?"<br>備註："+esc(b.note):"")+"</div>";
   if(active){
     h+='<div class="preview hidden" id="prev-'+b.id+'">'+esc(bookingMsg(b))+"</div>"+
@@ -894,6 +1128,394 @@ function doDeduct(course,whoType,name,sessions,date,note,bookingId){
   });
 }
 
+/* ================= 老師管理 ================= */
+function teacherById(id){for(var i=0;i<state.teachers.length;i++)if(String(state.teachers[i].id)===String(id))return state.teachers[i];return null}
+function teacherCourseIds(tid){
+  return state.teacherCourses.filter(function(x){return String(x.teacher_id)===String(tid)})
+    .map(function(x){return String(x.course_id)});
+}
+function periodLabel(p){return p==="morning"?"早上":p==="afternoon"?"下午":"全天"}
+function leavePeriod(l){return (l&&l.period)||"full"} /* 舊資料沒 period 算全天 */
+/* 預約時間屬早上或下午：12:00 前早上，12:00 起下午；沒填時間回 null */
+function bookingPeriod(time){
+  if(!time)return null;
+  var h=parseInt(String(time).slice(0,2),10);
+  if(isNaN(h))return null;
+  return h<12?"morning":"afternoon";
+}
+function leavesOn(tid,date){
+  if(!date)return [];
+  return state.teacherLeaves.filter(function(l){
+    return String(l.teacher_id)===String(tid)&&
+      String(l.start_date).slice(0,10)<=date&&date<=String(l.end_date).slice(0,10)});
+}
+/* 該日已有休假合併後的時段（早上+下午=全天），沒有回 null */
+function existingPeriodOn(tid,date){
+  var ls=leavesOn(tid,date);if(!ls.length)return null;
+  var hasM=false,hasA=false;
+  ls.forEach(function(l){var p=leavePeriod(l);
+    if(p==="full")hasM=hasA=true;else if(p==="morning")hasM=true;else if(p==="afternoon")hasA=true});
+  return hasM&&hasA?"full":hasM?"morning":"afternoon";
+}
+/* 與預約時段衝突的休假：全天休假擋整天，早上/下午只擋該半天；沒填時間任何休假都擋 */
+function leaveConflict(tid,date,time){
+  var bp=bookingPeriod(time),ls=leavesOn(tid,date);
+  for(var i=0;i<ls.length;i++){
+    var p=leavePeriod(ls[i]);
+    if(p==="full"||!bp||p===bp)return ls[i];
+  }
+  return null;
+}
+function leaveOn(tid,date){var ls=leavesOn(tid,date);return ls.length?ls[0]:null}
+function teacherEligibility(courseId,date,time){
+  var ok=[],onLeave=[],noSkill=[],inactive=[],otherHalf=[];
+  state.teachers.forEach(function(t){
+    if(t.active===false){inactive.push(t);return}
+    if(courseId&&teacherCourseIds(t.id).indexOf(String(courseId))<0){noSkill.push(t);return}
+    var lv=leaveConflict(t.id,date,time);
+    if(lv){onLeave.push({teacher:t,leave:lv});return}
+    ok.push(t);
+    var any=leaveOn(t.id,date);
+    if(any)otherHalf.push({teacher:t,leave:any}); /* 另一半天休假，這個時段可選 */
+  });
+  return {ok:ok,onLeave:onLeave,noSkill:noSkill,inactive:inactive,otherHalf:otherHalf};
+}
+function monthLabel(ym){var p=ym.split("-");return p[0]+" 年 "+(+p[1])+" 月"}
+function shiftMonth(ym,delta){
+  var p=ym.split("-"),d=new Date(+p[0],(+p[1])-1+delta,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function leavesInMonth(ym){
+  var first=ym+"-01",last=shiftMonth(ym,1)+"-01";
+  return state.teacherLeaves.filter(function(l){
+    return String(l.start_date).slice(0,10)<last&&String(l.end_date).slice(0,10)>=first;
+  }).slice().sort(function(a,b){
+    return String(a.start_date)<String(b.start_date)?-1:String(a.start_date)>String(b.start_date)?1:0});
+}
+function specChipsHTML(selected,attr){
+  if(!state.courses.length)return '<span class="hint">還沒有課程資料</span>';
+  return state.courses.map(function(c){
+    var on=!!selected[String(c.id)];
+    return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+'" '+attr+'="'+c.id+'">'+esc(c.name)+"</button>";
+  }).join("");
+}
+function leaveText(l){
+  var s=String(l.start_date).slice(0,10),e=String(l.end_date).slice(0,10);
+  var base=s===e?fmtDate(s):fmtDate(s)+" ～ "+fmtDate(e);
+  return base+"・"+periodLabel(leavePeriod(l));
+}
+function renderTeachers(){
+  renderTeacherSetup();
+  $("#newTeacherSpecs").innerHTML=specChipsHTML(newTeacherSpecs,"data-new-spec");
+  var lvSel=$("#lvTeacher"),lvVal=lvSel.value;
+  lvSel.innerHTML=state.teachers.length
+    ?state.teachers.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+(t.active===false?"（停用中）":"")+"</option>"}).join("")
+    :'<option value="">（尚未新增老師）</option>';
+  if(lvVal)lvSel.value=lvVal;
+  $("#leaveMonthTitle").textContent=monthLabel(selectedLeaveMonth);
+  $("#leaveFormMonth").textContent=monthLabel(selectedLeaveMonth);
+  refreshLeavePicker();
+
+  if(state.teacherTablesMissing){
+    $("#teacherList").innerHTML='<div class="empty">老師資料表還沒建好<br>照上方步驟跑一次升級 SQL 就能開始新增老師</div>';
+  }else if(!state.teachers.length){
+    $("#teacherList").innerHTML='<div class="empty">還沒有老師<br>在上方填姓名、勾專長，新增第一位老師吧</div>';
+  }else{
+    $("#teacherList").innerHTML=state.teachers.map(function(t){
+      var ids=teacherCourseIds(t.id);
+      var specs=state.courses.filter(function(c){return ids.indexOf(String(c.id))>=0});
+      var monthLeaves=leavesInMonth(selectedLeaveMonth).filter(function(l){return String(l.teacher_id)===String(t.id)});
+      var h='<div class="item'+(t.active===false?" teacher-off":"")+'">'+
+        '<div class="row1"><div class="title">'+esc(t.name)+"</div>"+
+        (t.active===false?'<span class="badge cancel">停用中</span>':'<span class="badge ok">可預約</span>')+"</div>"+
+        '<div class="detail">專長：'+(specs.length
+          ?specs.map(function(c){return '<span class="spec-tag">'+esc(c.name)+"</span>"}).join("")
+          :"<b>尚未勾選</b>（預約時不會出現）")+
+        (t.note?"<br>備註："+esc(t.note):"")+
+        "<br>"+monthLabel(selectedLeaveMonth)+"休假："+(monthLeaves.length
+          ?monthLeaves.map(function(l){return "<b>"+esc(leaveText(l))+"</b>"}).join("、")
+          :"無")+"</div>";
+      if(editingTeacherId===t.id){
+        h+='<div class="sub-panel"><h4>編輯「'+esc(t.name)+'」的專長</h4>'+
+          '<div class="spec-chips">'+specChipsHTML(editSpecs,"data-edit-spec")+"</div>"+
+          '<div class="actions"><button type="button" class="a-confirm" data-tact="save-specs" data-id="'+t.id+'">儲存專長</button>'+
+          '<button type="button" class="a-plain" data-tact="cancel-specs" data-id="'+t.id+'">取消</button></div></div>';
+      }
+      h+='<div class="actions">'+
+        '<button type="button" class="a-plain" data-tact="edit" data-id="'+t.id+'">編輯專長</button>'+
+        '<button type="button" class="a-confirm" data-tact="leave" data-id="'+t.id+'">新增休假</button>'+
+        '<button type="button" class="a-plain" data-tact="toggle" data-id="'+t.id+'">'+(t.active===false?"重新啟用":"停用")+"</button>"+
+        '<button type="button" class="a-danger" data-tact="delete" data-id="'+t.id+'">刪除老師</button>'+
+        "</div></div>";
+      return h;
+    }).join("");
+  }
+
+  var mLeaves=leavesInMonth(selectedLeaveMonth);
+  $("#leaveOverview").innerHTML=mLeaves.length?mLeaves.map(function(l){
+    var t=teacherById(l.teacher_id);
+    return '<div class="leave-row"><div class="lv">'+esc(t?t.name:"（已刪除的老師）")+"・"+esc(leaveText(l))+
+      (l.note?"<br>備註："+esc(l.note):"")+"</div>"+
+      '<button type="button" class="a-danger" data-leave-del="'+l.id+'">刪除</button></div>';
+  }).join("")
+  :'<div class="empty" style="background:#f2f4ff;border-color:#c9ceff;color:var(--muted)">'+
+    monthLabel(selectedLeaveMonth)+"還沒有老師休假<br>在下方新增該月休假</div>";
+}
+function selectedLeaveDates(){return Object.keys(leaveSelection).sort()}
+function refreshLeavePicker(){renderLeaveCalendar();renderLeaveSelection()}
+function renderLeaveCalendar(){
+  var box=$("#leaveCalendar");if(!box)return;
+  var p=selectedLeaveMonth.split("-"),y=+p[0],m=+p[1];
+  var firstDow=new Date(y,m-1,1).getDay();
+  var days=new Date(y,m,0).getDate();
+  var teacher=teacherById($("#lvTeacher").value);
+  var today=todayStr();
+  var h='<div class="leave-cal">'+
+    "日一二三四五六".split("").map(function(w,i){
+      return '<div class="cal-head'+(i===0?" sun":i===6?" sat":"")+'">週'+w+"</div>"}).join("");
+  for(var i=0;i<firstDow;i++)h+='<div class="cal-day blank" aria-hidden="true"></div>';
+  for(var d=1;d<=days;d++){
+    var ds=selectedLeaveMonth+"-"+String(d).padStart(2,"0");
+    var exist=teacher?existingPeriodOn(teacher.id,ds):null;
+    var sel=leaveSelection[ds];
+    var cls="cal-day"+(ds===today?" today":"")+(exist?" exist":sel?" sel-"+sel:"");
+    var tag=exist?periodLabel(exist):sel?periodLabel(sel):(ds===today?"今天":"");
+    h+='<button type="button" class="'+cls+'" data-leave-date="'+ds+'" aria-pressed="'+(!!sel&&!exist)+'"'+
+      ' aria-label="'+esc(fmtDate(ds))+(exist?" 已有休假（"+periodLabel(exist)+"）":sel?" 已選"+periodLabel(sel)+"休假":"")+'"'+
+      (exist?' disabled title="已有休假（'+periodLabel(exist)+'），要改請先刪除下方該筆休假"':"")+">"+
+      '<span class="d">'+d+"</span>"+(tag?'<span class="tag">'+tag+"</span>":"")+"</button>";
+  }
+  box.innerHTML=h+"</div>";
+}
+function renderLeaveSelection(){
+  var box=$("#leaveSelection");if(!box)return;
+  var dates=selectedLeaveDates();
+  var btn=$("#lvSubmit");
+  if(btn)btn.textContent=dates.length?"儲存休假（"+dates.length+" 天）":"儲存選取的休假";
+  if(!dates.length){
+    box.innerHTML='<div class="sel-summary" style="color:var(--muted)">尚未選日期，點上方日曆多選休假日。</div>';
+    return;
+  }
+  var counts={morning:0,afternoon:0,full:0};
+  dates.forEach(function(ds){counts[leaveSelection[ds]]++});
+  var h='<div class="sel-summary">已選 '+dates.length+' 天'+
+    (counts.morning?"・早上 "+counts.morning+" 天":"")+
+    (counts.afternoon?"・下午 "+counts.afternoon+" 天":"")+
+    (counts.full?"・全天 "+counts.full+" 天":"")+"</div>"+
+    '<div class="quick-row"><span style="font-weight:900">全部設為：</span>'+
+    ["morning","afternoon","full"].map(function(pp){
+      return '<button type="button" data-leave-set-all="'+pp+'">'+periodLabel(pp)+"</button>"}).join("")+
+    '<button type="button" data-leave-clear="1">清除選取</button></div>';
+  h+=dates.map(function(ds){
+    return '<div class="sel-leave-row"><div class="sd">'+esc(fmtDate(ds))+"</div>"+
+      '<div class="period-seg" role="group" aria-label="'+esc(fmtDate(ds))+' 休假時段">'+
+      ["morning","afternoon","full"].map(function(pp){
+        var on=leaveSelection[ds]===pp;
+        return '<button type="button" class="'+(on?"on-"+pp:"")+'" aria-pressed="'+on+
+          '" data-leave-period="'+ds+"|"+pp+'">'+periodLabel(pp)+"</button>"}).join("")+
+      "</div>"+
+      '<button type="button" class="sel-remove" data-leave-remove="'+ds+'">移除</button></div>';
+  }).join("");
+  box.innerHTML=h;
+}
+function gotoLeaveMonth(ym){
+  selectedLeaveMonth=ym;
+  renderTeachers();
+}
+$("#leavePrevMonth").onclick=function(){gotoLeaveMonth(shiftMonth(selectedLeaveMonth,-1))};
+$("#leaveNextMonth").onclick=function(){gotoLeaveMonth(shiftMonth(selectedLeaveMonth,1))};
+$("#leaveThisMonth").onclick=function(){gotoLeaveMonth(todayStr().slice(0,7))};
+$("#lvTeacher").addEventListener("change",function(){
+  var t=teacherById(this.value),removed=0;
+  if(t)selectedLeaveDates().forEach(function(ds){
+    if(existingPeriodOn(t.id,ds)){delete leaveSelection[ds];removed++}});
+  refreshLeavePicker();
+  if(removed)toast("已移除 "+removed+" 天「"+t.name+"」已有休假的日期");
+});
+document.addEventListener("click",function(ev){
+  var calDay=ev.target.closest("[data-leave-date]");
+  if(calDay){
+    var cds=calDay.dataset.leaveDate;
+    if(leaveSelection[cds])delete leaveSelection[cds];else leaveSelection[cds]="full";
+    refreshLeavePicker();return;
+  }
+  var perBtn=ev.target.closest("[data-leave-period]");
+  if(perBtn){
+    var pp2=perBtn.dataset.leavePeriod.split("|");
+    leaveSelection[pp2[0]]=pp2[1];
+    refreshLeavePicker();return;
+  }
+  var setAllBtn=ev.target.closest("[data-leave-set-all]");
+  if(setAllBtn){
+    selectedLeaveDates().forEach(function(ds){leaveSelection[ds]=setAllBtn.dataset.leaveSetAll});
+    refreshLeavePicker();return;
+  }
+  if(ev.target.closest("[data-leave-clear]")){leaveSelection={};refreshLeavePicker();return}
+  var rmBtn=ev.target.closest("[data-leave-remove]");
+  if(rmBtn){delete leaveSelection[rmBtn.dataset.leaveRemove];refreshLeavePicker();return}
+  var ns=ev.target.closest("[data-new-spec]");
+  if(ns){var cid=ns.dataset.newSpec;newTeacherSpecs[cid]=!newTeacherSpecs[cid];renderTeachers();return}
+  var es=ev.target.closest("[data-edit-spec]");
+  if(es){var eid=es.dataset.editSpec;editSpecs[eid]=!editSpecs[eid];renderTeachers();return}
+  var ld=ev.target.closest("[data-leave-del]");
+  if(ld){
+    var lid=+ld.dataset.leaveDel,lv=null;
+    state.teacherLeaves.forEach(function(x){if(x.id===lid)lv=x});
+    if(!lv)return;
+    var lt=teacherById(lv.teacher_id);
+    confirmModal("刪除這筆休假？",(lt?lt.name:"老師")+"・"+leaveText(lv),"刪除休假")
+    .then(function(yes){if(!yes)return;
+      deleteRow("teacher_leaves",lid).then(function(){toast("休假已刪除");loadAll()})
+        .catch(function(e){toast("刪除失敗："+e.message)})});
+    return;
+  }
+  var tb=ev.target.closest("[data-tact]");if(!tb)return;
+  var t=teacherById(tb.dataset.id);if(!t)return;
+  var act=tb.dataset.tact;
+  if(act==="edit"){
+    editingTeacherId=t.id;editSpecs={};
+    teacherCourseIds(t.id).forEach(function(id){editSpecs[id]=true});
+    renderTeachers();
+  }else if(act==="cancel-specs"){
+    editingTeacherId=null;editSpecs={};renderTeachers();
+  }else if(act==="save-specs"){
+    var chosen=Object.keys(editSpecs).filter(function(k){return editSpecs[k]});
+    tb.disabled=true;tb.textContent="儲存中…";
+    api("/rest/v1/teacher_courses?teacher_id=eq."+t.id,{method:"DELETE"})
+    .then(function(){
+      if(!chosen.length)return null;
+      return api("/rest/v1/teacher_courses",{method:"POST",headers:{"Prefer":"return=representation"},
+        body:chosen.map(function(cid){return {teacher_id:t.id,course_id:+cid}})});
+    }).then(function(){
+      editingTeacherId=null;editSpecs={};
+      toast("「"+t.name+"」專長已更新（"+chosen.length+" 項療程）");loadAll();
+    }).catch(function(e){toast("儲存專長失敗："+e.message);loadAll()});
+  }else if(act==="leave"){
+    $("#lvTeacher").value=String(t.id);
+    $("#lvTeacher").dispatchEvent(new Event("change"));
+    $("#leaveCalendar").scrollIntoView({behavior:"smooth",block:"center"});
+    toast("在日曆點選「"+t.name+"」"+monthLabel(selectedLeaveMonth)+"要休的日期，可多選");
+  }else if(act==="toggle"){
+    patchRow("teachers",t.id,{active:t.active===false,updated_at:new Date().toISOString()})
+    .then(function(){toast(t.active===false?"「"+t.name+"」已重新啟用":"「"+t.name+"」已停用，預約時不會出現");loadAll()})
+    .catch(function(e){toast("失敗："+e.message)});
+  }else if(act==="delete"){
+    confirmModal("刪除老師「"+t.name+"」？","她的專長與休假紀錄會一起刪除；過去預約上的老師名字會保留。","刪除老師")
+    .then(function(yes){if(!yes)return;
+      deleteRow("teachers",t.id).then(function(){toast("老師已刪除");loadAll()})
+        .catch(function(e){toast("刪除失敗："+e.message)})});
+  }
+});
+$("#tSubmit").onclick=function(){
+  if(state.teacherTablesMissing){toast("老師資料表還沒建好，請先照上方步驟跑升級 SQL");return}
+  var name=$("#tName").value.trim();
+  if(!name){toast("請填老師姓名");$("#tName").focus();return}
+  var chosen=Object.keys(newTeacherSpecs).filter(function(k){return newTeacherSpecs[k]});
+  if(!chosen.length){toast("請至少勾一項這位老師能接的療程（專長）");return}
+  var btn=this;btn.disabled=true;btn.textContent="新增中…";
+  insertRow("teachers",{name:name,note:$("#tNote").value.trim(),active:true,
+    sort_order:state.teachers.length+1,created_by:session.user.email||""})
+  .then(function(t){
+    return api("/rest/v1/teacher_courses",{method:"POST",headers:{"Prefer":"return=representation"},
+      body:chosen.map(function(cid){return {teacher_id:t.id,course_id:+cid}})})
+    .then(function(){return t});
+  }).then(function(t){
+    toast("老師「"+t.name+"」新增好了，可再到下方排"+monthLabel(selectedLeaveMonth)+"休假");
+    $("#tName").value="";$("#tNote").value="";newTeacherSpecs={};
+    loadAll();
+  }).catch(function(e){
+    toast(e.code==="23505"?"已經有同名的老師了，請換個名字或加註區別":"新增老師失敗："+e.message);
+  }).then(function(){btn.disabled=false;btn.textContent="新增老師"});
+};
+$("#lvSubmit").onclick=function(){
+  if(state.teacherTablesMissing){toast("老師資料表還沒建好，請先照上方步驟跑升級 SQL");return}
+  if(state.teacherPeriodMissing){
+    renderTeacherSetup();
+    toast("休假表還沒升級 period 欄位，請先照上方提示複製升級 SQL 到 Supabase 跑一次");
+    return;
+  }
+  var t=teacherById($("#lvTeacher").value);
+  if(!t){toast("請先新增老師，再排休假");return}
+  var dates=selectedLeaveDates();
+  if(!dates.length){
+    toast("請先在日曆點選要休假的日期（可多選）");
+    $("#leaveCalendar").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  var conflicts=dates.filter(function(ds){return existingPeriodOn(t.id,ds)});
+  if(conflicts.length){
+    conflicts.forEach(function(ds){delete leaveSelection[ds]});
+    refreshLeavePicker();
+    toast("有 "+conflicts.length+" 天「"+t.name+"」已有休假，已從選取移除，請確認後再按儲存");
+    return;
+  }
+  var note=$("#lvNote").value.trim();
+  var rows=dates.map(function(ds){return {teacher_id:t.id,start_date:ds,end_date:ds,
+    period:leaveSelection[ds],note:note,created_by:session.user.email||""}});
+  var btn=this;btn.disabled=true;btn.textContent="儲存中…";
+  api("/rest/v1/teacher_leaves",{method:"POST",headers:{"Prefer":"return=representation"},body:rows})
+  .then(function(){
+    var summary=dates.map(function(ds){
+      var pp3=ds.split("-");return (+pp3[1])+"/"+(+pp3[2])+" "+periodLabel(leaveSelection[ds])}).join("、");
+    toast("已新增「"+t.name+"」休假 "+dates.length+" 天："+summary);
+    leaveSelection={};$("#lvNote").value="";
+    loadAll();
+  }).catch(function(e){
+    if(/period/i.test(e.message||"")){
+      state.teacherPeriodMissing=true;renderTeacherSetup();
+      toast("休假表還沒升級 period 欄位，請照上方提示跑升級 SQL 後再儲存");
+    }else toast("新增休假失敗："+e.message);
+  }).then(function(){btn.disabled=false;renderLeaveSelection()});
+};
+
+/* 預約：只顯示會該療程、該時段（早上/下午）沒休假、啟用中的老師 */
+function updateBookingTeachers(){
+  var sel=$("#bkTeacher"),hint=$("#bkTeacherHint");
+  if(!sel)return;
+  var prev=sel.value;
+  var course=courseById($("#bkCourse").value);
+  var date=$("#bkDate").value;
+  var time=$("#bkTime").value;
+  var bp=bookingPeriod(time);
+  sel.innerHTML='<option value="">不指定老師</option>';
+  sel.disabled=false;hint.className="teacher-hint";
+  if(state.teacherTablesMissing){
+    sel.disabled=true;hint.className="teacher-hint warn";
+    hint.textContent="老師資料表還沒建好，先不指定老師也能預約。管理員到「老師」分頁複製升級 SQL 到 Supabase 跑一次，就能指定老師。";
+    return;
+  }
+  if(!state.teachers.length){
+    sel.disabled=true;
+    hint.textContent="尚未新增老師，先不指定也能預約。到「老師」分頁新增老師與專長後，這裡就能選。";
+    return;
+  }
+  if(!course||!date){
+    hint.textContent="選好課程、日期和時間後，這裡只會出現會該療程、該時段沒休假的老師（12:00 前算早上，12:00 起算下午）。";
+    return;
+  }
+  var r=teacherEligibility(course.id,date,time);
+  sel.innerHTML='<option value="">不指定老師</option>'+r.ok.map(function(t){
+    return '<option value="'+t.id+'">'+esc(t.name)+"</option>"}).join("");
+  if(prev&&r.ok.some(function(t){return String(t.id)===String(prev)}))sel.value=prev;
+  var when=fmtDate(date)+(time?" "+String(time).slice(0,5)+"（"+periodLabel(bp)+"）":"");
+  var parts=[];
+  parts.push(r.ok.length
+    ?when+"「"+course.name+"」可選老師 "+r.ok.length+" 位："+r.ok.map(function(t){return t.name}).join("、")
+    :when+"「"+course.name+"」目前沒有可選的老師，可先不指定或換日期／時段／課程");
+  if(r.onLeave.length)parts.push((bp?periodLabel(bp):"當天")+"休假不能選："+r.onLeave.map(function(x){
+    return x.teacher.name+"（"+leaveText(x.leave)+"）"}).join("、"));
+  if(r.otherHalf.length)parts.push("另一半天休假、這個時段可選："+r.otherHalf.map(function(x){
+    return x.teacher.name+"（"+periodLabel(leavePeriod(x.leave))+"休假）"}).join("、"));
+  if(r.noSkill.length)parts.push("不會此療程："+r.noSkill.map(function(t){return t.name}).join("、"));
+  if(r.inactive.length)parts.push("停用中："+r.inactive.map(function(t){return t.name}).join("、"));
+  hint.textContent=parts.join("。")+"。";
+  if(!r.ok.length)hint.className="teacher-hint warn";
+}
+$("#bkCourse").addEventListener("change",updateBookingTeachers);
+$("#bkDate").addEventListener("change",updateBookingTeachers);
+$("#bkTime").addEventListener("change",updateBookingTeachers);
+$("#bkTime").addEventListener("input",updateBookingTeachers);
+
 /* ================= 預約動作 ================= */
 $("#bkSubmit").onclick=function(){
   if(!validateWho("booking"))return;
@@ -902,11 +1524,31 @@ $("#bkSubmit").onclick=function(){
   var date=$("#bkDate").value;
   if(!date){toast("請選預約日期");return}
   var sessions=Math.max(1,parseInt($("#bkSessions").value,10)||1);
+  var teacher=teacherById($("#bkTeacher").value);
+  if(teacher){
+    var bkTime=$("#bkTime").value;
+    var chk=teacherEligibility(course.id,date,bkTime);
+    if(!chk.ok.some(function(t){return String(t.id)===String(teacher.id)})){
+      var lv=leaveConflict(teacher.id,date,bkTime);
+      toast(lv?"「"+teacher.name+"」"+fmtDate(date)+" "+periodLabel(leavePeriod(lv))+"休假中（預約時間 "+(bkTime?String(bkTime).slice(0,5):"未填")+"），請換一位老師、換時段或換日期"
+        :"「"+teacher.name+"」不能接「"+course.name+"」或已停用，請重新選老師");
+      updateBookingTeachers();return;
+    }
+  }
   var btn=this;btn.disabled=true;btn.textContent="建立中…";
   var type=whoState.booking.type,name=whoName("booking");
-  insertRow("bookings",{course_id:course.id,course_name:course.name,who_type:type,who_name:name,
+  var row={course_id:course.id,course_name:course.name,who_type:type,who_name:name,
     booking_date:date,booking_time:$("#bkTime").value||"",sessions:sessions,status:"待確認",
-    note:$("#bkNote").value.trim(),created_by:session.user.email||""})
+    note:$("#bkNote").value.trim(),created_by:session.user.email||""};
+  if(!state.teacherTablesMissing){row.teacher_id=teacher?teacher.id:null;row.teacher_name=teacher?teacher.name:""}
+  insertRow("bookings",row).catch(function(e){
+    /* 老師欄位尚未升級時，退回不帶老師欄位建立，避免預約卡住 */
+    if(row.teacher_id!==undefined&&/teacher/i.test(e.message)){
+      delete row.teacher_id;delete row.teacher_name;
+      return insertRow("bookings",row);
+    }
+    throw e;
+  })
   .then(function(){return rememberPerson(type,name)})
   .then(function(){toast("預約建立好了，按「複製訊息＋開 LINE」傳給店家確認");$("#bkNote").value="";loadAll()})
   .catch(function(e){toast("建立失敗："+e.message)})
@@ -1129,6 +1771,7 @@ $$("nav.tabs button").forEach(function(b){
 $("#bkDate").value=todayStr();
 $("#ddDate").value=todayStr();
 $("#buyDate").value=todayStr();
+refreshLeavePicker();
 probeTables();
 </script>
 </body>
