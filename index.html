@@ -132,6 +132,8 @@
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0d1338;border-top:3px solid #2a3380;
     padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
   nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  nav.tabs .inner.no-adjust{grid-template-columns:repeat(6,1fr)}
+  .owner-tag{display:inline-block;background:var(--yellow);color:#3a2e00;border-radius:999px;padding:2px 12px;font-size:.92rem;font-weight:900;margin-left:8px;vertical-align:2px}
   nav.tabs button{border:0;background:transparent;color:#aab3f5;border-radius:14px;padding:9px 1px;font-size:.92rem;font-weight:900;min-height:58px;line-height:1.25}
   nav.tabs button .ic{display:block;font-size:1.3rem;line-height:1.15}
   nav.tabs button.on{background:var(--yellow);color:#3a2e00}
@@ -385,7 +387,7 @@
       <section data-tab="adjust" class="hidden">
         <div class="panel">
           <h3>校正堂數</h3>
-          <p class="hint">堂數跟店家對不起來時，選課程、輸入正確的剩餘堂數，系統會直接改好並留一筆校正紀錄，大家都看得到。</p>
+          <p class="hint">🔒 只有春弘本人可以校正，其他人看不到這個功能。堂數跟店家對不起來時，選課程、輸入正確的剩餘堂數，系統會直接改好並留一筆校正紀錄，大家都看得到。</p>
           <label class="f" for="adjCourse">課程</label>
           <select class="inp" id="adjCourse"></select>
           <div class="adj-current" id="adjCurrent">目前系統剩餘：—</div>
@@ -398,6 +400,11 @@
         </div>
         <h2 class="sec"><span class="bar"></span>校正紀錄</h2>
         <div id="adjustList"></div>
+        <div class="panel" style="margin-top:22px">
+          <h3>管理員工具（校正權限）</h3>
+          <p class="hint">第一次啟用校正權限鎖定時，複製這份 SQL 到 Supabase 的 SQL Editor 按 Run，雲端就會擋下其他人直接改堂數（預約、扣堂、購買不受影響，可重複執行）。</p>
+          <button class="submit purple" id="copyOwnerSqlBtn" type="button" style="margin-top:6px">複製校正權限 SQL</button>
+        </div>
       </section>
 
       <!-- 老師管理 -->
@@ -495,6 +502,23 @@
 var SUPABASE_URL = "https://tzrcsmghtkighhrlpdst.supabase.co";
 var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cmNzbWdodGtpZ2hocmxwZHN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc3MTcsImV4cCI6MjExMzQyMzcxN30.3iQNFUkLgbK4bvt2aqA2RR-qiCRx-yA5kUUm4RBNEAs";
 var LINE_URL = "https://page.line.me/qxr3508v";
+/* 校正堂數只有春弘本人可用：以登入 Email 判斷（春弘本人的信箱） */
+var OWNER_EMAILS = ["fianceshu@gmail.com","fiancegmhsu@gmail.com"];
+function isOwner(){
+  var e=session&&session.user&&session.user.email?String(session.user.email).trim().toLowerCase():"";
+  return OWNER_EMAILS.indexOf(e)>=0;
+}
+function applyOwnerUI(){
+  var owner=isOwner();
+  var tab=document.querySelector('nav.tabs button[data-go="adjust"]');
+  if(tab)tab.classList.toggle("hidden",!owner);
+  var inner=document.querySelector("nav.tabs .inner");
+  if(inner)inner.classList.toggle("no-adjust",!owner);
+  if(!owner){
+    var sec=document.querySelector('[data-tab="adjust"]');
+    if(sec&&!sec.classList.contains("hidden"))goTab("home");
+  }
+}
 
 var session = null; /* {access_token, user:{email}} 只放記憶體 */
 var state = { courses:[], bookings:[], ledger:[], purchases:[], people:[],
@@ -633,6 +657,138 @@ var COURSE_SQL = [
 "  where name = '全身+檀金50分+眼額' and duration_minutes is null;"
 ].join("\n");
 
+
+/* ================= 校正權限 SQL（只有春弘能校正堂數，雲端強制） ================= */
+var OWNER_SQL = [
+"-- 舒壓課程：校正堂數權限鎖定（只有春弘本人可以校正）",
+"-- 用法：Supabase 左邊選單 SQL Editor → New query → 貼上整段 → Run（可重複執行）",
+"-- 效果：其他登入者直接改 courses 堂數（remaining/total/used）會被雲端擋下，",
+"-- 也不能新增／竄改「校正」紀錄；預約、扣堂、購買加堂照常（走下方 RPC）。",
+"",
+"create or replace function public.is_course_owner()",
+"returns boolean language sql stable set search_path = public as $$",
+"  select lower(coalesce(auth.jwt() ->> 'email', '')) in (",
+"    'fianceshu@gmail.com', 'fiancegmhsu@gmail.com')",
+"$$;",
+"",
+"-- 扣堂／加堂 RPC：標記為正常流程，trigger 放行；堂數必須為正數且有上限，負數扣堂擋下",
+"create or replace function public.deduct_course(p_course_id bigint, p_sessions int)",
+"returns setof public.courses language plpgsql security definer set search_path = public as $$",
+"begin",
+"  if p_sessions is null or p_sessions <= 0 or p_sessions > 100 then",
+"    raise exception '扣堂堂數不正確' using errcode = '22023';",
+"  end if;",
+"  perform set_config('app.balance_rpc', '1', true);",
+"  return query update public.courses",
+"    set remaining = remaining - p_sessions, used = used + p_sessions, updated_at = now()",
+"    where id = p_course_id and remaining >= p_sessions returning *;",
+"end $$;",
+"",
+"-- 加堂防繞過：購買加堂必須先有本人剛登記、尚未套用的購買紀錄（套用後標記，不能重複用）；",
+"-- 非購買加堂（等同校正）只有春弘。復原扣堂走 undo_deduct 一次性接口。",
+"alter table public.purchases add column if not exists balance_applied boolean not null default false;",
+"",
+"create or replace function public.add_course(p_course_id bigint, p_sessions int, p_is_purchase boolean default true)",
+"returns setof public.courses language plpgsql security definer set search_path = public as $$",
+"declare v_claim bigint;",
+"begin",
+"  if p_sessions is null or p_sessions <= 0 or p_sessions > 999 then",
+"    raise exception '加堂堂數不正確' using errcode = '22023';",
+"  end if;",
+"  if p_is_purchase then",
+"    if not public.is_course_owner() then",
+"      update public.purchases set balance_applied = true",
+"        where id = (select id from public.purchases",
+"          where course_id = p_course_id and sessions = p_sessions",
+"            and lower(created_by) = lower(coalesce(auth.jwt() ->> 'email', ''))",
+"            and balance_applied = false",
+"            and created_at > now() - interval '15 minutes'",
+"          order by created_at desc limit 1)",
+"        returning id into v_claim;",
+"      if v_claim is null then",
+"        raise exception '加堂需要先登記購買紀錄' using errcode = '42501';",
+"      end if;",
+"    end if;",
+"  elsif not public.is_course_owner() then",
+"    raise exception '只有春弘可以校正堂數' using errcode = '42501';",
+"  end if;",
+"  perform set_config('app.balance_rpc', '1', true);",
+"  return query update public.courses set",
+"    remaining = remaining + p_sessions,",
+"    total = case when p_is_purchase then total + p_sessions else total end,",
+"    used = case when p_is_purchase then used else greatest(used - p_sessions, 0) end,",
+"    updated_at = now()",
+"    where id = p_course_id returning *;",
+"end $$;",
+"",
+"grant execute on function public.deduct_course(bigint,int) to authenticated;",
+"grant execute on function public.add_course(bigint,int,boolean) to authenticated;",
+"",
+"-- 復原扣堂：一次性，原子標記 undone 並把堂數加回，同一筆不能重複復原",
+"create or replace function public.undo_deduct(p_ledger_id bigint)",
+"returns setof public.courses language plpgsql security definer set search_path = public as $$",
+"declare v record;",
+"begin",
+"  perform set_config('app.balance_rpc', '1', true);",
+"  update public.ledger set undone = true",
+"    where id = p_ledger_id and undone = false and action = '扣堂'",
+"    returning * into v;",
+"  if v is null then",
+"    raise exception '這筆扣堂已經復原過了' using errcode = '22023';",
+"  end if;",
+"  if v.course_id is null then return; end if;",
+"  return query update public.courses set",
+"    remaining = remaining + v.sessions,",
+"    used = greatest(used - v.sessions, 0),",
+"    updated_at = now()",
+"    where id = v.course_id returning *;",
+"end $$;",
+"grant execute on function public.undo_deduct(bigint) to authenticated;",
+"",
+"-- 直接改堂數（校正）只有春弘：非 RPC、非春弘改 remaining/total/used 一律擋下",
+"create or replace function public.guard_course_balance()",
+"returns trigger language plpgsql security definer set search_path = public as $$",
+"begin",
+"  if (new.remaining is distinct from old.remaining",
+"      or new.total is distinct from old.total",
+"      or new.used is distinct from old.used)",
+"     and coalesce(current_setting('app.balance_rpc', true), '') <> '1'",
+"     and not public.is_course_owner() then",
+"    raise exception '只有春弘可以校正堂數' using errcode = '42501';",
+"  end if;",
+"  return new;",
+"end $$;",
+"",
+"drop trigger if exists guard_course_balance on public.courses;",
+"create trigger guard_course_balance",
+"  before update on public.courses",
+"  for each row execute function public.guard_course_balance();",
+"",
+"-- 新增課程不能自帶堂數（購買新課程先建 0 堂再走 add_course），刪課程只有春弘",
+"drop policy if exists course_insert_no_balance on public.courses;",
+"create policy course_insert_no_balance on public.courses as restrictive",
+"  for insert to authenticated",
+"  with check (public.is_course_owner() or (remaining = 0 and total = 0 and used = 0));",
+"drop policy if exists course_delete_owner_only on public.courses;",
+"create policy course_delete_owner_only on public.courses as restrictive",
+"  for delete to authenticated using (public.is_course_owner());",
+"",
+"-- 「校正」紀錄只有春弘能新增／修改／刪除",
+"drop policy if exists adjust_ledger_insert_owner on public.ledger;",
+"create policy adjust_ledger_insert_owner on public.ledger as restrictive",
+"  for insert to authenticated",
+"  with check (action <> '校正' or public.is_course_owner());",
+"drop policy if exists adjust_ledger_update_owner on public.ledger;",
+"create policy adjust_ledger_update_owner on public.ledger as restrictive",
+"  for update to authenticated",
+"  using (action <> '校正' or public.is_course_owner())",
+"  with check (action <> '校正' or public.is_course_owner());",
+"drop policy if exists adjust_ledger_delete_owner on public.ledger;",
+"create policy adjust_ledger_delete_owner on public.ledger as restrictive",
+"  for delete to authenticated",
+"  using (action <> '校正' or public.is_course_owner());"
+].join("\n");
+
 /* ================= SQL 建置檔 ================= */
 var SETUP_SQL = [
 "-- 舒壓課程家人共用版：Supabase 建置檔",
@@ -724,6 +880,9 @@ var SETUP_SQL = [
 "create or replace function public.deduct_course(p_course_id bigint, p_sessions int)",
 "returns setof public.courses language plpgsql security definer set search_path = public as $$",
 "begin",
+"  if p_sessions is null or p_sessions <= 0 or p_sessions > 100 then",
+"    raise exception '扣堂堂數不正確' using errcode = '22023';",
+"  end if;",
 "  return query update public.courses",
 "    set remaining = remaining - p_sessions, used = used + p_sessions, updated_at = now()",
 "    where id = p_course_id and remaining >= p_sessions returning *;",
@@ -732,6 +891,9 @@ var SETUP_SQL = [
 "create or replace function public.add_course(p_course_id bigint, p_sessions int, p_is_purchase boolean default true)",
 "returns setof public.courses language plpgsql security definer set search_path = public as $$",
 "begin",
+"  if p_sessions is null or p_sessions <= 0 or p_sessions > 999 then",
+"    raise exception '加堂堂數不正確' using errcode = '22023';",
+"  end if;",
 "  return query update public.courses set",
 "    remaining = remaining + p_sessions,",
 "    total = case when p_is_purchase then total + p_sessions else total end,",
@@ -756,7 +918,7 @@ var SETUP_SQL = [
 "  ('80堂綜合卡（開背穴或石墨烯局部）', 80, 80, 0, 9, null),",
 "  ('全身+檀金50分+眼額', 60, 60, 0, 10, 50)",
 "on conflict (name) do nothing;"
-].join("\n") + "\n\n" + TEACHER_SQL + "\n\n" + COURSE_SQL;
+].join("\n") + "\n\n" + TEACHER_SQL + "\n\n" + COURSE_SQL + "\n\n" + OWNER_SQL;
 
 function setupHTML(){
   return "<h2>⚠ 資料表還沒建好（管理員看這裡）</h2>"+
@@ -804,6 +966,8 @@ function copyCourseSql(){copyText(COURSE_SQL).then(function(ok){
   toast(ok?"課程時間 SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})}
 $("#copyCourseSqlBtn").onclick=copyCourseSql;
 $("#copyCourseSqlBtn2").onclick=copyCourseSql;
+$("#copyOwnerSqlBtn").onclick=function(){copyText(OWNER_SQL).then(function(ok){
+  toast(ok?"校正權限 SQL 已複製，去 Supabase SQL Editor 貼上按 Run":"複製失敗，請再試一次")})};
 function renderTeacherSetup(){
   var box=$("#teacherSetupBox");
   if(state.teacherTablesMissing){
@@ -895,7 +1059,10 @@ $("#logoutBtn").onclick=function(){
 function enterApp(){
   $("#loginView").classList.add("hidden");
   $("#appView").classList.remove("hidden");
-  $("#userEmail").textContent=session.user.email||"";
+  $("#userEmail").innerHTML=esc(session.user.email||"")+
+    (isOwner()?'<span class="owner-tag">管理員・可校正</span>':"");
+  goTab("home");
+  applyOwnerUI();
   loadAll();
 }
 
@@ -1054,7 +1221,7 @@ function renderAll(animate){
       '<div class="meta">共 '+(+c.total||0)+' 堂・已用 '+(+c.used||0)+' 堂</div>'+
       '<div class="course-btns">'+
       '<button type="button" class="dur-btn" data-duration-course="'+c.id+'">⏱ 設定時間</button>'+
-      '<button type="button" class="adjust-btn" data-adjust-course="'+c.id+'">🔧 校正堂數</button>'+
+      (isOwner()?'<button type="button" class="adjust-btn" data-adjust-course="'+c.id+'">🔧 校正堂數</button>':"")+
       "</div></div>"+
       '<div class="remain"><b>'+(+c.remaining||0)+'</b><span>剩餘堂數</span></div></div>';
   }).join("")||'<div class="empty">還沒有課程資料</div>';
@@ -1304,13 +1471,18 @@ function saveCourseDuration(course,minutes){
 }
 
 /* ================= 扣堂核心 ================= */
+function rpcMissing(e){
+  return e&&(e.code==="PGRST202"||e.status===404||
+    /could not find the function|function .* does not exist|schema cache/i.test(e.message||""));
+}
 function deductCourse(course,sessions){
   return rpc("deduct_course",{p_course_id:course.id,p_sessions:sessions}).then(function(rows){
     if(!rows||!rows.length)throw new Error("堂數不足："+course.name+" 只剩 "+course.remaining+" 堂");
     return rows[0];
   }).catch(function(e){
     if(/堂數不足/.test(e.message))throw e;
-    /* RPC 不存在時退回一般更新 */
+    /* 只有 RPC 不存在時才退回一般更新；權限／驗證錯誤直接報錯，不繞過雲端鎖定 */
+    if(!rpcMissing(e))throw e;
     if((+course.remaining)<sessions)throw new Error("堂數不足："+course.name+" 只剩 "+course.remaining+" 堂");
     return patchRow("courses",course.id,{
       remaining:(+course.remaining)-sessions,used:(+course.used||0)+sessions,
@@ -1320,7 +1492,8 @@ function deductCourse(course,sessions){
 function addCourse(course,sessions,isPurchase){
   return rpc("add_course",{p_course_id:course.id,p_sessions:sessions,p_is_purchase:!!isPurchase})
   .then(function(rows){return rows&&rows[0]})
-  .catch(function(){
+  .catch(function(e){
+    if(!rpcMissing(e))throw e;
     return patchRow("courses",course.id,{
       remaining:(+course.remaining)+sessions,
       total:isPurchase?(+course.total||0)+sessions:(+course.total||0),
@@ -1910,6 +2083,7 @@ document.addEventListener("click",function(ev){
   }
   var adjBtn=ev.target.closest("[data-adjust-course]");
   if(adjBtn){
+    if(!isOwner()){toast("校正堂數只有春弘可以使用");return}
     $("#adjCourse").value=adjBtn.dataset.adjustCourse;
     $("#adjRemaining").value="";
     updateAdjustPreview();
@@ -1947,7 +2121,7 @@ document.addEventListener("click",function(ev){
       var course=courseById(items[i].course_id);
       if(!course){toast("找不到課程「"+items[i].course_name+"」，無法扣堂");return}
       if(items[i].sessions>(+course.remaining||0)){
-        toast("堂數不足：「"+course.name+"」只剩 "+course.remaining+" 堂，要扣 "+items[i].sessions+" 堂，請先購買加堂或校正堂數");
+        toast("堂數不足：「"+course.name+"」只剩 "+course.remaining+" 堂，要扣 "+items[i].sessions+" 堂，請先購買加堂"+(isOwner()?"或校正堂數":"，或請春弘校正堂數"));
         return;
       }
       plan.push({course:course,sessions:items[i].sessions});
@@ -2020,8 +2194,13 @@ function undoLedger(id){
   confirmModal("復原這筆扣堂？",whoLabel(l.who_type,l.who_name)+"・"+l.course_name+"，把 "+l.sessions+" 堂加回去。","復原")
   .then(function(yes){
     if(!yes)return;
-    var p=course?addCourse(course,l.sessions,false):Promise.resolve();
-    p.then(function(){return patchRow("ledger",id,{undone:true})})
+    var p=rpc("undo_deduct",{p_ledger_id:id}).catch(function(e){
+      if(!rpcMissing(e))throw e;
+      /* 權限 SQL 未跑前的舊流程 */
+      var q=course?addCourse(course,l.sessions,false):Promise.resolve();
+      return q.then(function(){return patchRow("ledger",id,{undone:true})});
+    });
+    p
      .then(function(){toast("已復原 "+l.sessions+" 堂");loadAll()})
      .catch(function(e){toast("復原失敗："+e.message)});
   });
@@ -2064,10 +2243,15 @@ $("#buySubmit").onclick=function(){
   }
   coursePromise.then(function(course){
     if(!course)throw new Error("請先選課程");
-    return addCourse(course,sessions,true).then(function(){
-      return insertRow("purchases",{course_id:course.id,course_name:course.name,sessions:sessions,
+    /* 先登記購買紀錄，再加堂：雲端 add_course 會核對這筆紀錄且只能套用一次，防繞過校正鎖定 */
+    return insertRow("purchases",{course_id:course.id,course_name:course.name,sessions:sessions,
         total_cost:cost,per_session:Math.round((cost/sessions)*100)/100,purchase_date:date,
-        note:note,created_by:session.user.email||""});
+        note:note,created_by:session.user.email||""})
+    .then(function(purchase){
+      return addCourse(course,sessions,true).catch(function(e){
+        var rollback=purchase&&purchase.id?deleteRow("purchases",purchase.id).catch(function(){}):Promise.resolve();
+        return rollback.then(function(){throw e});
+      });
     }).then(function(){return course});
   }).then(function(course){
     toast("已加 "+sessions+" 堂到「"+course.name+"」");
@@ -2095,6 +2279,7 @@ function updateAdjustPreview(){
 $("#adjCourse").addEventListener("change",updateAdjustPreview);
 $("#adjRemaining").addEventListener("input",updateAdjustPreview);
 $("#adjSubmit").onclick=function(){
+  if(!isOwner()){toast("校正堂數只有春弘可以使用");goTab("home");return}
   var course=courseById($("#adjCourse").value);
   if(!course){toast("請先選課程");return}
   var raw=$("#adjRemaining").value.trim();
@@ -2149,6 +2334,7 @@ $("#adjSubmit").onclick=function(){
 
 /* ================= 分頁切換 ================= */
 function goTab(name){
+  if(name==="adjust"&&!isOwner()){toast("校正堂數只有春弘可以使用");name="home"}
   $$("nav.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.go===name)});
   $$("[data-tab]").forEach(function(s){s.classList.toggle("hidden",s.dataset.tab!==name)});
   window.scrollTo({top:0,behavior:"smooth"});
