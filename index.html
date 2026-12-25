@@ -1127,7 +1127,10 @@ function courseDuration(c){
   var m=/\[每堂(\d+)分鐘\]/.exec(c.note||"");
   return m?parseInt(m[1],10):null;
 }
-function durationLabel(c){var d=courseDuration(c);return d?"每堂 "+d+" 分鐘":"時間未設定"}
+function isEmployeeCard(c){return !!c&&/員工綜合卡/.test(c.name||"")}
+function employeeVariant(v){return v==="做身體"?"做身體":"做臉"}
+function employeeDuration(v){return employeeVariant(v)==="做身體"?50:80}
+function durationLabel(c){if(isEmployeeCard(c))return "做臉 80 分鐘／做身體 50 分鐘";var d=courseDuration(c);return d?"每堂 "+d+" 分鐘":"時間未設定"}
 function fmtMinutes(m){
   if(!(m>0))return "0 分鐘";
   var h=Math.floor(m/60),r=m%60;
@@ -1158,10 +1161,12 @@ function bookingItems(b){
     return raw.map(function(it){
       var c=courseById(it.course_id);
       var dur=parseInt(it.duration_minutes,10);
+      var variant=isEmployeeCard(c)||/員工綜合卡/.test(it.course_name||"")?employeeVariant(it.variant):"";
       return {course_id:it.course_id,
         course_name:it.course_name||(c?c.name:"課程"),
+        variant:variant,
         sessions:Math.max(1,parseInt(it.sessions,10)||1),
-        duration_minutes:dur>0?dur:courseDuration(c)};
+        duration_minutes:variant?employeeDuration(variant):(dur>0?dur:courseDuration(c))};
     });
   }
   var c0=b?courseById(b.course_id):null;
@@ -1180,15 +1185,15 @@ function itemsTotals(items){
 function aggregateItems(items){
   var map={},order=[];
   items.forEach(function(it){
-    var k=String(it.course_id);
-    if(!map[k]){map[k]={course_id:it.course_id,course_name:it.course_name,sessions:0,
+    var k=String(it.course_id)+"|"+(it.variant||"");
+    if(!map[k]){map[k]={course_id:it.course_id,course_name:it.course_name,variant:it.variant||"",sessions:0,
       duration_minutes:it.duration_minutes};order.push(map[k])}
     map[k].sessions+=it.sessions;
   });
   return order;
 }
 function itemLineText(it){
-  return it.course_name+" × "+it.sessions+" 堂"+
+  return it.course_name+(it.variant?"・"+it.variant:"")+" × "+it.sessions+" 堂"+
     (it.duration_minutes>0
       ?"（每堂 "+it.duration_minutes+" 分鐘，小計 "+fmtMinutes(it.duration_minutes*it.sessions)+"）"
       :"（每堂時間未設定）");
@@ -1348,7 +1353,7 @@ $("#recFilter").addEventListener("click",function(ev){
 
 function courseOptionText(c){
   var dur=courseDuration(c);
-  return c.name+"（剩 "+(+c.remaining||0)+" 堂・"+(dur?"每堂 "+dur+" 分鐘":"時間未設定")+"）";
+  return c.name+"（剩 "+(+c.remaining||0)+" 堂・"+(isEmployeeCard(c)?"做臉 80 分鐘／做身體 50 分鐘":dur?"每堂 "+dur+" 分鐘":"時間未設定")+"）";
 }
 function fillCourseSelects(){
   var opts=state.courses.map(function(c){
@@ -1517,9 +1522,10 @@ function currentBkItems(){
   return bkItems.map(function(row){
     var c=courseById(row.courseId)||state.courses[0]||null;
     if(!c)return null;
-    return {course_id:c.id,course_name:c.name,
+    var variant=isEmployeeCard(c)?employeeVariant(row.variant):"";
+    return {course_id:c.id,course_name:c.name,variant:variant,
       sessions:Math.max(1,parseInt(row.sessions,10)||1),
-      duration_minutes:courseDuration(c)};
+      duration_minutes:variant?employeeDuration(variant):courseDuration(c)};
   }).filter(function(x){return !!x});
 }
 function renderBookingItems(){
@@ -1533,13 +1539,18 @@ function renderBookingItems(){
   });
   box.innerHTML=bkItems.map(function(row,idx){
     var c=courseById(row.courseId);
-    var dur=courseDuration(c);
+    var variant=isEmployeeCard(c)?employeeVariant(row.variant):"";
+    var dur=variant?employeeDuration(variant):courseDuration(c);
     var sessions=Math.max(1,parseInt(row.sessions,10)||1);
     var opts=state.courses.map(function(cc){
       return '<option value="'+cc.id+'"'+(String(cc.id)===String(row.courseId)?" selected":"")+">"+
         esc(courseOptionText(cc))+"</option>"}).join("");
     return '<div class="bk-item" data-bk-idx="'+idx+'">'+
       '<select class="inp bk-item-course" aria-label="第 '+(idx+1)+' 門課程">'+opts+"</select>"+
+      (variant?'<div class="bk-item-row"><span class="qty-label">員工綜合卡選項</span>'+
+        '<select class="inp bk-item-variant" aria-label="員工綜合卡做臉或做身體" style="flex:1;min-width:220px">'+
+        '<option value="做臉"'+(variant==="做臉"?" selected":"")+'>做臉（80 分鐘）</option>'+
+        '<option value="做身體"'+(variant==="做身體"?" selected":"")+'>做身體（50 分鐘）</option></select></div>':"")+
       '<div class="bk-item-row"><span class="qty-label">扣幾堂</span>'+
       '<span class="stepper"><button type="button" data-bk-dec aria-label="少一堂">−</button>'+
       '<input type="number" min="1" max="20" inputmode="numeric" value="'+sessions+'" aria-label="堂數">'+
@@ -1583,7 +1594,11 @@ $("#bkItems").addEventListener("change",function(ev){
   var idx=+rowEl.dataset.bkIdx;
   if(ev.target.classList.contains("bk-item-course")){
     bkItems[idx].courseId=+ev.target.value;
+    if(isEmployeeCard(courseById(bkItems[idx].courseId))&&!bkItems[idx].variant)bkItems[idx].variant="做臉";
     renderBookingItems();updateBookingTeachers();
+  }else if(ev.target.classList.contains("bk-item-variant")){
+    bkItems[idx].variant=employeeVariant(ev.target.value);
+    renderBookingItems();
   }
 });
 $("#bkItems").addEventListener("input",function(ev){
@@ -2162,7 +2177,9 @@ function updateDeductDuration(){
   var c=courseById($("#ddCourse").value);
   var s=Math.max(1,parseInt($("#ddSessions").value,10)||1);
   var dur=courseDuration(c);
-  $("#ddDuration").textContent=!c?"":dur
+  $("#ddDuration").textContent=!c?"":isEmployeeCard(c)
+    ?"⏱ 「"+c.name+"」做臉 80 分鐘／做身體 50 分鐘（預約時選擇），"+s+" 堂扣 "+s+" 堂"
+    :dur
     ?"⏱ 「"+c.name+"」每堂 "+dur+" 分鐘，"+s+" 堂共約 "+fmtMinutes(dur*s)
     :"⏱ 「"+c.name+"」每堂時間未設定（到總覽按「設定時間」補上）";
 }
